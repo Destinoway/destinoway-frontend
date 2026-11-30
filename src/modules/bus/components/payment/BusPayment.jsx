@@ -1,10 +1,10 @@
 "use client";
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
-import { createBusPaymentOrder, fetchBusPaymentStatus, verifyBusPayment } from "@/modules/bus/services/busBooking";
+import { cancelBusBooking, createBusPaymentOrder, fetchBusPaymentStatus, verifyBusPayment } from "@/modules/bus/services/busBooking";
 import { loadRazorpay } from "@/modules/payments/utils/loadRazorpay";
 import { busBookingHrefFromParams, busSearchHref } from "@/modules/bus/utils/busSearchHref";
-import { App } from "antd";
+import { App, Modal } from "antd";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -23,6 +23,14 @@ function formatAmount(amount, currency) {
 }
 
 function bookingStatusText(itinerary) {
+  if (itinerary.cancellationStatus === "submitted") {
+    return itinerary.cancellationId
+      ? `Cancellation submitted (reference ${itinerary.cancellationId})`
+      : "Cancellation submitted";
+  }
+  if (itinerary.cancellationStatus === "processing") return "Cancellation is being processed.";
+  if (itinerary.cancellationStatus === "unknown") return "Cancellation could not be confirmed. Contact support.";
+  if (itinerary.state === "confirmed") return "Ticket confirmed";
   if (itinerary.paymentStatus === "refunded") return "Payment refunded";
   if (itinerary.paymentStatus === "refund_pending") return "Booking failed. Refund in progress.";
   if (itinerary.supplierStatus === "failed") return "The supplier could not confirm this booking.";
@@ -63,6 +71,8 @@ export default function BusPayment({ params }) {
   );
   const active = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [cancellation, setCancellation] = useState(null);
+  const [remarks, setRemarks] = useState("");
   const bookingHref = busBookingHrefFromParams(params);
 
   if (!hydrated) return <BookingSkeleton />;
@@ -95,57 +105,76 @@ export default function BusPayment({ params }) {
   const lead = saved.passengers?.[0];
   const contact = saved.contact;
 
-  const runPayment = async (seatKey, itinerary, pay) => {
-    if (active.current || (pay && !canPay)) return;
-    if (!isAuthenticated) {
-      requireAuth();
-      return;
+  const saveProgress = (seatKey, patch) => {
+    const current = readBookingSession(params);
+    if (!current || current.checkoutOwner !== session.user.id) {
+      throw new Error("Could not restore your payment progress.");
     }
-    if (!isOwner) return;
+    const next = writeBookingSession(params, hasBookingItinerary ? {
+      itinerary: { ...current.itinerary, ...patch },
+    } : {
+      itineraries: {
+        ...current.itineraries,
+        [seatKey]: { ...current.itineraries[seatKey], ...patch },
+      },
+    });
+    if (!next) throw new Error("Could not save your payment progress.");
+    setSaved(next);
+  };
+
+  const saveStatus = (seatKey, { supplierStatus, paymentStatus, cancellationStatus, cancellationId }) =>
+    saveProgress(seatKey, {
+      supplierStatus,
+      paymentStatus,
+      cancellationStatus,
+      cancellationId,
+      state: supplierStatus === "confirmed" ? "confirmed" : "checking",
+    });
+
+  const runPayment = async (seatKey, itinerary, pay) => {
+    if (!isOwner || active.current || (pay && !canPay)) return;
     active.current = true;
     setBusy(true);
-
-    const saveProgress = (patch) => {
-      const current = readBookingSession(params);
-      if (!current || current.checkoutOwner !== session.user.id) {
-        throw new Error("Could not restore your payment progress.");
-      }
-      const next = writeBookingSession(params, hasBookingItinerary ? {
-        itinerary: { ...current.itinerary, ...patch },
-      } : {
-        itineraries: {
-          ...current.itineraries,
-          [seatKey]: { ...current.itineraries[seatKey], ...patch },
-        },
-      });
-      if (!next) throw new Error("Could not save your payment progress.");
-      setSaved(next);
-    };
 
     try {
       const { bookingId } = itinerary;
       const status = await fetchBusPaymentStatus(bookingId);
-      const saveStatus = ({ supplierStatus, paymentStatus }) =>
-        saveProgress({ supplierStatus, paymentStatus, state: supplierStatus === "confirmed" ? "confirmed" : "checking" });
       if (
         !pay ||
         status.supplierStatus !== "not_started" ||
         ["captured", "refund_pending", "refunded"].includes(status.paymentStatus)
       ) {
-        saveStatus(status);
+        saveStatus(seatKey, status);
         return;
       }
       if (!(await loadRazorpay())) throw new Error("Unable to load Razorpay.");
       const checkout = itinerary.checkout ?? await createBusPaymentOrder(bookingId);
-      saveProgress({ checkout, state: "checking" });
+      saveProgress(seatKey, { checkout, state: "checking" });
       const payment = await openCheckout(checkout);
       if (!payment) {
-        saveProgress({ state: "ready" });
+        saveProgress(seatKey, { state: "ready" });
         return;
       }
-      saveStatus(await verifyBusPayment(bookingId, payment));
+      saveStatus(seatKey, await verifyBusPayment(bookingId, payment));
     } catch (error) {
       message.error(error.response?.data?.message || error.message || "Could not complete the payment request.");
+    } finally {
+      active.current = false;
+      setBusy(false);
+    }
+  };
+
+  const submitCancellation = async () => {
+    if (!isOwner || !cancellation || active.current) return;
+    const { seatKey, bookingId } = cancellation;
+    active.current = true;
+    setBusy(true);
+    try {
+      saveStatus(seatKey, await cancelBusBooking(bookingId, remarks.trim()));
+      setCancellation(null);
+    } catch (error) {
+      setCancellation(null);
+      message.error(error.response?.data?.message || error.message || "Could not submit the cancellation request.");
     } finally {
       active.current = false;
       setBusy(false);
@@ -232,8 +261,7 @@ export default function BusPayment({ params }) {
                       <li key={seatKey ?? label} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div>
                           <p className="font-semibold text-[#05144b]">{label}</p>
-                          {itinerary?.state === "confirmed" && <p className="text-green-700">Ticket confirmed</p>}
-                          {itinerary?.state === "checking" && <p role="status">{bookingStatusText(itinerary)}</p>}
+                          {["confirmed", "checking"].includes(itinerary?.state) && <p role="status">{bookingStatusText(itinerary)}</p>}
                           {!itinerary?.bookingId && (
                             <p className="text-red-700">
                               {itinerary?.state === "failed"
@@ -242,7 +270,21 @@ export default function BusPayment({ params }) {
                             </p>
                           )}
                         </div>
-                        {itinerary?.bookingId && itinerary.state !== "confirmed" && itinerary.paymentStatus !== "refunded" && (
+                        <div className="flex flex-wrap gap-3">
+                        {itinerary?.state === "confirmed" && itinerary.paymentStatus === "captured" && !itinerary.cancellationStatus && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setRemarks("");
+                              setCancellation({ seatKey, bookingId: itinerary.bookingId, label });
+                            }}
+                            className="font-semibold text-red-700 underline disabled:opacity-50"
+                          >
+                            Cancel booking
+                          </button>
+                        )}
+                        {itinerary?.bookingId && itinerary.paymentStatus !== "refunded" && (
                           <button
                             type="button"
                             disabled={busy}
@@ -252,6 +294,7 @@ export default function BusPayment({ params }) {
                             Check status
                           </button>
                         )}
+                        </div>
                       </li>
                     ))}
                   </ul>}
@@ -284,6 +327,31 @@ export default function BusPayment({ params }) {
           )}
         </div>
       </div>
+      {isOwner && (
+        <Modal
+          open={Boolean(cancellation)}
+          title="Cancel bus booking"
+          okText="Submit cancellation"
+          cancelText="Keep booking"
+          okButtonProps={{ danger: true }}
+          confirmLoading={busy}
+          onOk={submitCancellation}
+          onCancel={() => { if (!active.current) setCancellation(null); }}
+        >
+          <p>This will request cancellation for {cancellation?.label.toLowerCase()}.</p>
+          <label htmlFor="bus-cancellation-remarks" className="mt-4 block font-medium">Reason (optional)</label>
+          <textarea
+            id="bus-cancellation-remarks"
+            value={remarks}
+            onChange={(event) => setRemarks(event.target.value)}
+            maxLength={500}
+            rows={3}
+            disabled={busy}
+            placeholder="Change of plans"
+            className="mt-1 w-full rounded border border-slate-300 p-2"
+          />
+        </Modal>
+      )}
     </div>
   );
 }

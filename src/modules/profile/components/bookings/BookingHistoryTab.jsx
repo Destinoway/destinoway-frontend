@@ -12,7 +12,7 @@ import {
   SearchOutlined,
   StarFilled,
 } from "@ant-design/icons";
-import { App, Input, Skeleton } from "antd";
+import { App, Input, Skeleton, Tabs } from "antd";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -22,6 +22,7 @@ import {
   getBookingStatusMeta,
   STATUS_TONE_CLASSES,
 } from "../../utils/bookingStatus";
+import BusBookingHistory from "./BusBookingHistory";
 
 const FILTERS = [
   { key: "all", label: "All", icon: <CalendarOutlined /> },
@@ -35,6 +36,18 @@ const formatDate = (value) => {
 };
 
 export default function BookingHistoryTab() {
+  return (
+    <Tabs
+      defaultActiveKey="hotels"
+      items={[
+        { key: "hotels", label: "Hotels", children: <HotelBookingHistory /> },
+        { key: "buses", label: "Buses", children: <BusBookingHistory /> },
+      ]}
+    />
+  );
+}
+
+function HotelBookingHistory() {
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState("all");
   const [search, setSearch] = useState("");

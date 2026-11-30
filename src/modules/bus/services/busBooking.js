@@ -33,3 +33,15 @@ export async function verifyBusPayment(bookingId, payment) {
 export async function fetchBusPaymentStatus(bookingId) {
   return readData(await api.get(`${paymentPath(bookingId)}/status`, { timeout }));
 }
+
+export async function cancelBusBooking(bookingId, remarks) {
+  return readData(await api.post(`${paymentPath(bookingId)}/cancel`, { remarks }, { timeout }));
+}
+
+export async function fetchBusBookings({ page = 1, limit = 20, signal } = {}) {
+  return readData(await api.get("/bus/bookings", { params: { page, limit }, signal, timeout }));
+}
+
+export async function fetchBusBooking(bookingId, { signal } = {}) {
+  return readData(await api.get(`/bus/bookings/${encodeURIComponent(bookingId)}`, { signal, timeout }));
+}
