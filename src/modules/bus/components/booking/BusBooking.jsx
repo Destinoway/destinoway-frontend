@@ -58,7 +58,7 @@ export default function BusBooking({ params }) {
   // (Initialisers run in the browser; the page renders a skeleton until hydrated.)
   const [saved] = useState(() => (typeof window === "undefined" ? null : readBookingSession(params)));
   const [passengers, setPassengers] = useState(
-    () => saved?.passengers || (saved?.selection?.seats || []).map(emptyPassenger),
+    () => (saved?.selection?.seats || []).map((seat, index) => saved?.passengers?.[index] ?? emptyPassenger(seat)),
   );
   // null = not edited yet, so fall back to the logged-in user's details.
   const [contactEdits, setContactEdits] = useState(() => saved?.contact || { phone: null, email: null });
@@ -94,23 +94,22 @@ export default function BusBooking({ params }) {
   }
 
   const { bus, seats, pickup, drop } = booking;
-  const bookingStarted = Object.values(saved?.itineraries ?? {}).some((seat) => seat.bookingId);
-  const groupCheckoutUnavailable = seats.length > 1 && !bookingStarted;
   const estimatedFare = seats.reduce((total, seat) => total + seat.price, 0);
 
   const proceed = async () => {
-    if (submitting.current || groupCheckoutUnavailable) return;
+    if (submitting.current) return;
     const previous = readBookingSession(params);
     if (previous?.checkoutOwner && previous.checkoutOwner !== user?.id) {
       if (!isAuthenticated) requireAuth();
       else message.error("Sign in with the account that started this booking.");
       return;
     }
-    if (Object.values(previous?.itineraries ?? {}).some((seat) => seat.bookingId)) {
+    const previousItineraries = [previous?.itinerary, ...Object.values(previous?.itineraries ?? {})];
+    if (previousItineraries.some((itinerary) => itinerary?.bookingId)) {
       router.push(busPaymentHref(params));
       return;
     }
-    if (Object.values(previous?.itineraries ?? {}).some((seat) => seat.state === "pending")) {
+    if (previousItineraries.some((itinerary) => itinerary?.state === "pending")) {
       message.error("Seat booking could not be confirmed. Contact support before booking these seats again.");
       return;
     }
@@ -136,49 +135,42 @@ export default function BusBooking({ params }) {
     }
 
     const { tui, busServiceId } = bus.seatLayoutRequest;
-    const itineraries = {};
     submitting.current = true;
     setBusy(true);
     try {
-      for (const [index, seat] of seats.entries()) {
-        const passenger = passengers[index];
-        itineraries[seat.key] = { state: "pending" };
-        if (!writeBookingSession(params, { itineraries, checkoutOwner: user.id })) {
-          throw new Error("Could not save your booking progress in this tab.");
-        }
-        try {
-          const itinerary = await createBusItinerary({
-            tui,
-            busServiceId,
-            seatName: seat.id,
-            buid: Number(pickup.id),
-            duid: Number(drop.id),
-            passenger: {
-              title: passenger.title.replace(/\.$/, ""),
-              firstName: passenger.first.trim(),
-              lastName: passenger.last.trim(),
-              age: Number(passenger.age),
-            },
-            contact: details.contact,
-          });
-          itineraries[seat.key] = { ...itinerary, state: "ready" };
-        } catch (error) {
-          const status = error.response?.status;
-          if (status >= 400 && status < 500 && status !== 408) {
-            itineraries[seat.key] = { state: "failed" };
+      if (!writeBookingSession(params, { itinerary: { state: "pending" }, checkoutOwner: user.id })) {
+        throw new Error("Could not save your booking progress in this tab.");
+      }
+      let itinerary;
+      try {
+        itinerary = await createBusItinerary({
+          tui,
+          busServiceId: String(busServiceId),
+          seatNames: seats.map((seat) => String(seat.id)),
+          buid: String(pickup.id),
+          duid: String(drop.id),
+          passengers: passengers.map((passenger) => ({
+            title: passenger.title.replace(/\.$/, "").toUpperCase(),
+            firstName: passenger.first.trim(),
+            lastName: passenger.last.trim(),
+            age: Number(passenger.age),
+          })),
+          contact: details.contact,
+        });
+      } catch (error) {
+        const status = error.response?.status;
+        if (status >= 400 && status < 500 && status !== 408) {
+          if (!writeBookingSession(params, { itinerary: { state: "failed" } })) {
+            throw new Error("Could not save your booking progress in this tab.");
           }
+          throw new Error(error.response?.data?.message || "The selected seats could not be booked. Please try again.");
         }
-        if (!writeBookingSession(params, { itineraries })) {
-          throw new Error("Could not save your booking progress in this tab.");
-        }
+        throw new Error("Seat booking could not be confirmed. Contact support before booking these seats again.");
       }
-      if (Object.values(itineraries).some((seat) => seat.bookingId)) {
-        router.push(busPaymentHref(params));
-      } else if (Object.values(itineraries).some((seat) => seat.state === "pending")) {
-        message.error("Seat booking could not be confirmed. Contact support before booking these seats again.");
-      } else {
-        message.error("The selected seats could not be booked. Please try again.");
+      if (!writeBookingSession(params, { itinerary: { ...itinerary, state: "ready" } })) {
+        throw new Error("Could not save your booking progress in this tab.");
       }
+      router.push(busPaymentHref(params));
     } catch (error) {
       message.error(error.message);
     } finally {
@@ -307,16 +299,11 @@ export default function BusBooking({ params }) {
                   </Link>
                   .
                 </p>
-                {groupCheckoutUnavailable && (
-                  <p role="status" className="mt-1 text-xs text-[#45464f]">
-                    Single checkout for multiple seats is currently unavailable.
-                  </p>
-                )}
               </div>
               <button
                 type="button"
                 onClick={proceed}
-                disabled={busy || groupCheckoutUnavailable}
+                disabled={busy}
                 className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e08b00] px-6 py-4 text-lg xl:px-12 leading-7 font-bold tracking-[-0.5px] text-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] hover:bg-[#c97c00] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Preparing seats..." : "Proceed to Payment"}

@@ -22,6 +22,15 @@ function formatAmount(amount, currency) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amount);
 }
 
+function bookingStatusText(itinerary) {
+  if (itinerary.paymentStatus === "refunded") return "Payment refunded";
+  if (itinerary.paymentStatus === "refund_pending") return "Booking failed. Refund in progress.";
+  if (itinerary.supplierStatus === "failed") return "The supplier could not confirm this booking.";
+  if (itinerary.supplierStatus === "unknown") return "The supplier booking status is still unknown.";
+  if (itinerary.paymentStatus === "captured") return "Payment received. Awaiting ticket confirmation.";
+  return "Awaiting payment verification and ticket confirmation.";
+}
+
 function openCheckout(checkout) {
   return new Promise((resolve, reject) => {
     const razorpay = new window.Razorpay({
@@ -59,7 +68,7 @@ export default function BusPayment({ params }) {
   if (!hydrated) return <BookingSkeleton />;
 
   const selection = saved?.selection;
-  if (!selection || !Object.values(saved.itineraries ?? {}).some((seat) => seat.bookingId)) {
+  if (!selection || (!saved.itinerary?.bookingId && !Object.values(saved.itineraries ?? {}).some((seat) => seat.bookingId))) {
     return (
       <div className="mx-auto max-w-lg p-8 text-[#05144b]">
         <h1 className="text-xl font-bold">Booking details needed</h1>
@@ -71,21 +80,23 @@ export default function BusPayment({ params }) {
   }
 
   const { bus, seats, pickup, drop } = selection;
-  const isGroup = seats.length > 1;
-  const seatPayments = seats.map((seat) => ({ seat, itinerary: saved.itineraries[seat.key] }));
-  const currencies = new Set(seatPayments.map(({ itinerary }) => itinerary?.currency));
-  const hasTotal = currencies.size === 1 && seatPayments.every(({ itinerary }) => Number.isFinite(itinerary?.amount));
+  const hasBookingItinerary = Boolean(saved.itinerary?.bookingId);
+  const payments = hasBookingItinerary
+    ? [{ label: `${seats.length === 1 ? "Seat" : "Seats"} ${seats.map((seat) => seat.id).join(", ")}`, itinerary: saved.itinerary }]
+    : seats.map((seat) => ({ seatKey: seat.key, label: `Seat ${seat.id}`, itinerary: saved.itineraries[seat.key] }));
+  const currencies = new Set(payments.map(({ itinerary }) => itinerary?.currency));
+  const hasTotal = currencies.size === 1 && payments.every(({ itinerary }) => Number.isFinite(itinerary?.amount));
   const total = hasTotal
-    ? formatAmount(seatPayments.reduce((sum, { itinerary }) => sum + itinerary.amount, 0), seatPayments[0].itinerary.currency)
+    ? formatAmount(payments.reduce((sum, { itinerary }) => sum + itinerary.amount, 0), payments[0].itinerary.currency)
     : "Unavailable";
-  const singlePayment = isGroup ? null : seatPayments[0];
+  const singlePayment = payments.length === 1 ? payments[0] : null;
   const canPay = singlePayment?.itinerary?.state === "ready";
   const isOwner = isAuthenticated && saved.checkoutOwner === session.user.id;
   const lead = saved.passengers?.[0];
   const contact = saved.contact;
 
   const runPayment = async (seatKey, itinerary, pay) => {
-    if (active.current || (pay && isGroup)) return;
+    if (active.current || (pay && !canPay)) return;
     if (!isAuthenticated) {
       requireAuth();
       return;
@@ -94,12 +105,14 @@ export default function BusPayment({ params }) {
     active.current = true;
     setBusy(true);
 
-    const saveSeat = (patch) => {
+    const saveProgress = (patch) => {
       const current = readBookingSession(params);
       if (!current || current.checkoutOwner !== session.user.id) {
         throw new Error("Could not restore your payment progress.");
       }
-      const next = writeBookingSession(params, {
+      const next = writeBookingSession(params, hasBookingItinerary ? {
+        itinerary: { ...current.itinerary, ...patch },
+      } : {
         itineraries: {
           ...current.itineraries,
           [seatKey]: { ...current.itineraries[seatKey], ...patch },
@@ -112,29 +125,25 @@ export default function BusPayment({ params }) {
     try {
       const { bookingId } = itinerary;
       const status = await fetchBusPaymentStatus(bookingId);
-      if (status.supplierStatus === "confirmed") {
-        saveSeat({ state: "confirmed" });
-        return;
-      }
-      if (!pay || itinerary.state !== "ready") {
-        message.info("The supplier has not confirmed this ticket yet.");
+      const saveStatus = ({ supplierStatus, paymentStatus }) =>
+        saveProgress({ supplierStatus, paymentStatus, state: supplierStatus === "confirmed" ? "confirmed" : "checking" });
+      if (
+        !pay ||
+        status.supplierStatus !== "not_started" ||
+        ["captured", "refund_pending", "refunded"].includes(status.paymentStatus)
+      ) {
+        saveStatus(status);
         return;
       }
       if (!(await loadRazorpay())) throw new Error("Unable to load Razorpay.");
       const checkout = itinerary.checkout ?? await createBusPaymentOrder(bookingId);
-      saveSeat({ checkout, state: "checking" });
+      saveProgress({ checkout, state: "checking" });
       const payment = await openCheckout(checkout);
       if (!payment) {
-        saveSeat({ state: "ready" });
+        saveProgress({ state: "ready" });
         return;
       }
-      await verifyBusPayment(bookingId, payment);
-      const verified = await fetchBusPaymentStatus(bookingId);
-      if (verified.supplierStatus === "confirmed") {
-        saveSeat({ state: "confirmed" });
-      } else {
-        message.info("Payment verified. Check again for supplier confirmation.");
-      }
+      saveStatus(await verifyBusPayment(bookingId, payment));
     } catch (error) {
       message.error(error.response?.data?.message || error.message || "Could not complete the payment request.");
     } finally {
@@ -192,7 +201,7 @@ export default function BusPayment({ params }) {
                 </div>
               ) : (
                 <>
-                  {isGroup && seatPayments.some(({ itinerary }) => itinerary?.state !== "confirmed") && (
+                  {payments.length > 1 && payments.some(({ itinerary }) => itinerary?.state !== "confirmed") && (
                     <p role="status" className="mt-3 rounded-lg bg-[#eff4ff] p-3 text-sm text-[#45464f]">
                       Single checkout for multiple seats is currently unavailable.
                     </p>
@@ -209,7 +218,7 @@ export default function BusPayment({ params }) {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => runPayment(singlePayment.seat.key, singlePayment.itinerary, true)}
+                          onClick={() => runPayment(singlePayment.seatKey, singlePayment.itinerary, true)}
                           className="flex items-center justify-center gap-2 rounded-xl bg-[#e08b00] px-8 py-4 text-sm font-bold text-white shadow-sm disabled:opacity-50"
                         >
                           <Image src={`${IMG}/lock.svg`} alt="" width={13.33} height={17.5} />
@@ -219,12 +228,12 @@ export default function BusPayment({ params }) {
                     </div>
                   )}
                   {!canPay && <ul className="mt-3 divide-y divide-[#e2e8f0]">
-                    {seatPayments.map(({ seat, itinerary }) => (
-                      <li key={seat.key} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    {payments.map(({ seatKey, label, itinerary }) => (
+                      <li key={seatKey ?? label} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div>
-                          <p className="font-semibold text-[#05144b]">Seat {seat.id}</p>
+                          <p className="font-semibold text-[#05144b]">{label}</p>
                           {itinerary?.state === "confirmed" && <p className="text-green-700">Ticket confirmed</p>}
-                          {itinerary?.state === "checking" && <p>Awaiting ticket confirmation</p>}
+                          {itinerary?.state === "checking" && <p role="status">{bookingStatusText(itinerary)}</p>}
                           {!itinerary?.bookingId && (
                             <p className="text-red-700">
                               {itinerary?.state === "failed"
@@ -233,11 +242,11 @@ export default function BusPayment({ params }) {
                             </p>
                           )}
                         </div>
-                        {itinerary?.bookingId && itinerary.state !== "confirmed" && (isGroup || !canPay) && (
+                        {itinerary?.bookingId && itinerary.state !== "confirmed" && itinerary.paymentStatus !== "refunded" && (
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => runPayment(seat.key, itinerary, false)}
+                            onClick={() => runPayment(seatKey, itinerary, false)}
                             className="font-semibold text-[#05144b] underline disabled:opacity-50"
                           >
                             Check status
@@ -260,9 +269,9 @@ export default function BusPayment({ params }) {
                 </span>
               </div>
               <dl className="mt-4 space-y-3 text-sm text-[#45464f]">
-                {seatPayments.map(({ seat, itinerary }) => (
-                  <div key={seat.key} className="flex justify-between gap-3">
-                    <dt>Seat {seat.id}</dt>
+                {payments.map(({ seatKey, label, itinerary }) => (
+                  <div key={seatKey ?? label} className="flex justify-between gap-3">
+                    <dt>{label}</dt>
                     <dd>{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
                   </div>
                 ))}
