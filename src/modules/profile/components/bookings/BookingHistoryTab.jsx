@@ -22,7 +22,7 @@ import {
   getBookingStatusMeta,
   STATUS_TONE_CLASSES,
 } from "../../utils/bookingStatus";
-import BusBookingHistory from "./BusBookingHistory";
+import BusBookingHistory, { BusTicketPage } from "./BusBookingHistory";
 
 const FILTERS = [
   { key: "all", label: "All", icon: <CalendarOutlined /> },
@@ -35,13 +35,18 @@ const formatDate = (value) => {
   return date.isValid() ? date.format("DD MMM YYYY") : "--";
 };
 
-export default function BookingHistoryTab() {
+export default function BookingHistoryTab({ type, bookingId }) {
+  const router = useRouter();
+  if (type === "bus" && bookingId) return <BusTicketPage bookingId={bookingId} />;
+
   return (
     <Tabs
-      defaultActiveKey="hotels"
+      className="[&_.ant-tabs-nav]:rounded-xl [&_.ant-tabs-nav]:border [&_.ant-tabs-nav]:border-slate-200 [&_.ant-tabs-nav]:bg-white [&_.ant-tabs-nav]:px-5"
+      activeKey={type === "bus" ? "bus" : "hotels"}
+      onChange={(key) => router.replace(key === "bus" ? "/profile?tab=BookingHistory&type=bus" : "/profile?tab=BookingHistory", { scroll: false })}
       items={[
         { key: "hotels", label: "Hotels", children: <HotelBookingHistory /> },
-        { key: "buses", label: "Buses", children: <BusBookingHistory /> },
+        { key: "bus", label: "Buses", children: <BusBookingHistory /> },
       ]}
     />
   );

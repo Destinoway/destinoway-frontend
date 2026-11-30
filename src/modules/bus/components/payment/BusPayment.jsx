@@ -1,13 +1,15 @@
 "use client";
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
-import { cancelBusBooking, createBusPaymentOrder, fetchBusPaymentStatus, verifyBusPayment } from "@/modules/bus/services/busBooking";
+import { createBusPaymentOrder, fetchBusPaymentStatus, verifyBusPayment } from "@/modules/bus/services/busBooking";
 import { loadRazorpay } from "@/modules/payments/utils/loadRazorpay";
 import { busBookingHrefFromParams, busSearchHref } from "@/modules/bus/utils/busSearchHref";
-import { App, Modal } from "antd";
+import { CheckCircleFilled, ClockCircleOutlined, InfoCircleFilled } from "@ant-design/icons";
+import { App } from "antd";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
 import {
   TripSummary,
@@ -23,13 +25,6 @@ function formatAmount(amount, currency) {
 }
 
 function bookingStatusText(itinerary) {
-  if (itinerary.cancellationStatus === "submitted") {
-    return itinerary.cancellationId
-      ? `Cancellation submitted (reference ${itinerary.cancellationId})`
-      : "Cancellation submitted";
-  }
-  if (itinerary.cancellationStatus === "processing") return "Cancellation is being processed.";
-  if (itinerary.cancellationStatus === "unknown") return "Cancellation could not be confirmed. Contact support.";
   if (itinerary.state === "confirmed") return "Ticket confirmed";
   if (itinerary.paymentStatus === "refunded") return "Payment refunded";
   if (itinerary.paymentStatus === "refund_pending") return "Booking failed. Refund in progress.";
@@ -71,8 +66,17 @@ export default function BusPayment({ params }) {
   );
   const active = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [cancellation, setCancellation] = useState(null);
-  const [remarks, setRemarks] = useState("");
+  const router = useRouter();
+  const [result, setResult] = useState(null);
+  const ownerId = isAuthenticated ? session.user.id : null;
+  const showResult = result && saved?.checkoutOwner === ownerId;
+
+  useEffect(() => {
+    if (!showResult) return;
+    const redirect = setTimeout(() => router.replace("/"), 10000);
+    return () => clearTimeout(redirect);
+  }, [router, showResult]);
+
   const bookingHref = busBookingHrefFromParams(params);
 
   if (!hydrated) return <BookingSkeleton />;
@@ -90,6 +94,45 @@ export default function BusPayment({ params }) {
   }
 
   const { bus, seats, pickup, drop } = selection;
+  if (showResult) {
+    const confirmed = result.state === "confirmed";
+    return (
+      <main className="min-h-[65vh] bg-[#f5f8fc] px-4 py-8 sm:py-12">
+        <section className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#E5EEF7] bg-white shadow-[0_10px_35px_rgba(5,20,75,0.08)]">
+          <header role="status" className={`bg-linear-to-r px-5 py-9 text-center text-white sm:py-12 ${confirmed ? "from-[#0f766e] via-[#168679] to-[#217f76]" : "from-[#05144b] to-[#0c2fb1]"}`}>
+            {confirmed ? <CheckCircleFilled className="text-5xl" /> : <InfoCircleFilled className="text-5xl" />}
+            <h1 className="mx-auto mt-4 max-w-xl text-2xl font-bold text-white sm:text-4xl">{bookingStatusText(result)}</h1>
+          </header>
+          <div className="p-5 sm:p-6">
+            <dl className="grid grid-cols-2 gap-4 rounded-xl border border-[#E5EEF7] bg-[#FAFCFF] p-4 text-[#05144b] sm:grid-cols-3">
+              <div className="col-span-2 sm:col-span-1">
+                <dt className="text-xs text-gray-500">Route</dt>
+                <dd className="mt-1 font-semibold">{params.from?.split(",")[0]} &rarr; {params.to?.split(",")[0]}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-500">{seats.length === 1 ? "Seat" : "Seats"}</dt>
+                <dd className="mt-1 font-semibold">{seats.map((seat) => seat.id).join(", ")}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-500">{result.supplierPnr ? "PNR" : "Booking reference"}</dt>
+                <dd className="mt-1 break-all font-semibold">{result.supplierPnr || result.bookingReferenceNo || result.bookingId}</dd>
+              </div>
+            </dl>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/profile?tab=BookingHistory&type=bus" className="buttion-background-color rounded-lg px-5 py-2.5 text-sm font-semibold text-white!">
+                View booking history
+              </Link>
+              <Link href="/" className="rounded-lg border border-[#E5EEF7] px-5 py-2.5 text-sm font-semibold text-[#05144b] hover:bg-[#FAFCFF]">
+                Go home
+              </Link>
+            </div>
+            <p className="mt-4 text-center text-sm text-gray-600"><ClockCircleOutlined className="mr-1" />Returning to the homepage in 10 seconds.</p>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   const hasBookingItinerary = Boolean(saved.itinerary?.bookingId);
   const payments = hasBookingItinerary
     ? [{ label: `${seats.length === 1 ? "Seat" : "Seats"} ${seats.map((seat) => seat.id).join(", ")}`, itinerary: saved.itinerary }]
@@ -122,12 +165,10 @@ export default function BusPayment({ params }) {
     setSaved(next);
   };
 
-  const saveStatus = (seatKey, { supplierStatus, paymentStatus, cancellationStatus, cancellationId }) =>
+  const saveStatus = (seatKey, { supplierStatus, paymentStatus }) =>
     saveProgress(seatKey, {
       supplierStatus,
       paymentStatus,
-      cancellationStatus,
-      cancellationId,
       state: supplierStatus === "confirmed" ? "confirmed" : "checking",
     });
 
@@ -155,7 +196,9 @@ export default function BusPayment({ params }) {
         saveProgress(seatKey, { state: "ready" });
         return;
       }
-      saveStatus(seatKey, await verifyBusPayment(bookingId, payment));
+      const verified = await verifyBusPayment(bookingId, payment);
+      saveStatus(seatKey, verified);
+      setResult({ ...verified, state: verified.supplierStatus === "confirmed" ? "confirmed" : "checking" });
     } catch (error) {
       message.error(error.response?.data?.message || error.message || "Could not complete the payment request.");
     } finally {
@@ -164,29 +207,12 @@ export default function BusPayment({ params }) {
     }
   };
 
-  const submitCancellation = async () => {
-    if (!isOwner || !cancellation || active.current) return;
-    const { seatKey, bookingId } = cancellation;
-    active.current = true;
-    setBusy(true);
-    try {
-      saveStatus(seatKey, await cancelBusBooking(bookingId, remarks.trim()));
-      setCancellation(null);
-    } catch (error) {
-      setCancellation(null);
-      message.error(error.response?.data?.message || error.message || "Could not submit the cancellation request.");
-    } finally {
-      active.current = false;
-      setBusy(false);
-    }
-  };
-
   return (
-    <div className="relative min-h-screen bg-[#d5e0e6] px-4 pb-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
+    <div className="relative min-h-screen bg-[#f5f8fc] px-4 pb-16">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-linear-to-r from-[#05144b] to-[#0c2fb1]" />
       <div className="relative mx-auto max-w-[1251px]">
         <Link href={bookingHref} className="inline-block py-7 text-sm font-semibold text-white hover:underline">
-          <span aria-hidden>?</span> Back to Traveler Details
+          <span aria-hidden>&larr;</span> Back to Traveler Details
         </Link>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_401px]">
           <div className="flex min-w-0 flex-col gap-6">
@@ -205,7 +231,7 @@ export default function BusPayment({ params }) {
                       )}
                     </p>
                     <p className="text-xs text-[#727272]">
-                      Primary Passenger ? Seats <span className="font-semibold text-[#ba611e]">{seats.map((seat) => seat.id).join(", ")}</span>
+                      Primary passenger &middot; Seats <span className="font-semibold text-[#ba611e]">{seats.map((seat) => seat.id).join(", ")}</span>
                     </p>
                   </div>
                 </div>
@@ -218,7 +244,7 @@ export default function BusPayment({ params }) {
             <section aria-labelledby="bus-make-payment" className="overflow-hidden rounded-xl bg-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]">
               <h1 id="bus-make-payment" className="flex items-center gap-3.5 bg-[#eff4ff] p-4 text-lg leading-6 font-semibold text-[#0b1c30]">
                 <Image src={`${IMG}/wallet-header.svg`} alt="" width={19} height={18} />
-                Make Payment
+                {canPay ? "Make Payment" : "Payment status"}
               </h1>
               <div className="p-4 sm:p-6">
               {!isOwner ? (
@@ -256,7 +282,7 @@ export default function BusPayment({ params }) {
                       </div>
                     </div>
                   )}
-                  {!canPay && <ul className="mt-3 divide-y divide-[#e2e8f0]">
+                  {!canPay && <ul className="divide-y divide-[#e2e8f0] rounded-xl bg-slate-50 px-4">
                     {payments.map(({ seatKey, label, itinerary }) => (
                       <li key={seatKey ?? label} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div>
@@ -271,20 +297,7 @@ export default function BusPayment({ params }) {
                           )}
                         </div>
                         <div className="flex flex-wrap gap-3">
-                        {itinerary?.state === "confirmed" && itinerary.paymentStatus === "captured" && !itinerary.cancellationStatus && (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setRemarks("");
-                              setCancellation({ seatKey, bookingId: itinerary.bookingId, label });
-                            }}
-                            className="font-semibold text-red-700 underline disabled:opacity-50"
-                          >
-                            Cancel booking
-                          </button>
-                        )}
-                        {itinerary?.bookingId && itinerary.paymentStatus !== "refunded" && (
+                        {itinerary?.bookingId && itinerary.state !== "confirmed" && itinerary.paymentStatus !== "refunded" && (
                           <button
                             type="button"
                             disabled={busy}
@@ -327,31 +340,6 @@ export default function BusPayment({ params }) {
           )}
         </div>
       </div>
-      {isOwner && (
-        <Modal
-          open={Boolean(cancellation)}
-          title="Cancel bus booking"
-          okText="Submit cancellation"
-          cancelText="Keep booking"
-          okButtonProps={{ danger: true }}
-          confirmLoading={busy}
-          onOk={submitCancellation}
-          onCancel={() => { if (!active.current) setCancellation(null); }}
-        >
-          <p>This will request cancellation for {cancellation?.label.toLowerCase()}.</p>
-          <label htmlFor="bus-cancellation-remarks" className="mt-4 block font-medium">Reason (optional)</label>
-          <textarea
-            id="bus-cancellation-remarks"
-            value={remarks}
-            onChange={(event) => setRemarks(event.target.value)}
-            maxLength={500}
-            rows={3}
-            disabled={busy}
-            placeholder="Change of plans"
-            className="mt-1 w-full rounded border border-slate-300 p-2"
-          />
-        </Modal>
-      )}
     </div>
   );
 }
