@@ -1,12 +1,11 @@
 "use client";
 
+import { SECTION_DESCRIPTION_TYPE, SECTION_TITLE_TYPE } from "@/components/common/SectionHeading";
 import { ROUTE_BADGES, ROUTE_FILTERS, TRENDING_ROUTES } from "@/modules/bus/data/busHomeData";
 import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
-import { Caveat } from "next/font/google";
+
 import Image from "next/image";
 import { useRef, useState } from "react";
-
-const caveat = Caveat({ subsets: ["latin"], weight: ["700"], display: "swap" });
 
 const routeKey = (r) => `${r.from}-${r.to}`;
 
@@ -105,15 +104,8 @@ export default function TrendingRoutes() {
           <p className="hidden text-sm leading-5 font-extrabold tracking-[1.4px] text-[#0f172a] uppercase md:block">
             Top Selected Routes
           </p>
-          <h2 className="flex flex-wrap items-center font-semibold">
-            <span className="text-[34px] leading-[48px] text-[#05144b] min-[400px]:text-[38px] sm:text-5xl">Trending&nbsp;</span>
-            <span
-              className={`${caveat.className} text-[46px] leading-[60px] font-bold text-[#ba611e] min-[400px]:text-[50px] sm:text-[60px]`}
-            >
-              Destinations
-            </span>
-          </h2>
-          <p className="max-w-[512px] pt-0.5 text-sm leading-5 text-[#64748b]">
+          <h2 className={`${SECTION_TITLE_TYPE} text-[#05144b]`}>Trending Destinations</h2>
+          <p className={`${SECTION_DESCRIPTION_TYPE} max-w-[512px] pt-0.5 text-[#64748b]`}>
             These destinations are trending because they offer authentic experiences, breathtaking highway views, and
             comfortable overnight sleeper coach rides.
           </p>

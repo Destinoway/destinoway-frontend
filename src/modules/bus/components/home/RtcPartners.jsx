@@ -1,3 +1,4 @@
+import { SECTION_DESCRIPTION_TYPE, SECTION_TITLE_TYPE } from "@/components/common/SectionHeading";
 import { RTC_PARTNERS } from "@/modules/bus/data/busHomeData";
 import Image from "next/image";
 
@@ -9,10 +10,10 @@ export default function RtcPartners() {
           <p className="hidden text-xs leading-4 font-bold tracking-[0.6px] text-[#ba611e] uppercase md:block">
             Official Transport Network
           </p>
-          <h2 className="text-xl leading-9 font-extrabold tracking-[-0.75px] text-[#05144b] md:pt-[2.5px] md:text-[30px]">
+          <h2 className={`${SECTION_TITLE_TYPE} text-[#05144b] md:pt-[2.5px]`}>
             Official State RTC &amp; Fleet Partners
           </h2>
-          <p className="text-sm leading-5 text-[#5a6588]">
+          <p className={`${SECTION_DESCRIPTION_TYPE} text-[#5a6588]`}>
             Book authorized government and premium private intercity operators with zero cancellation fees.
           </p>
         </div>

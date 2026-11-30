@@ -4,6 +4,7 @@ import { RESULTS_IMG } from "@/modules/bus/data/busResultsData";
 import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
 import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
 import { busSearchHref } from "@/modules/bus/utils/busSearchHref";
+import { saveRecentBusSearch } from "@/modules/bus/utils/recentBusSearches";
 import { App, DatePicker, Select } from "antd";
 import dayjs from "dayjs";
 import Image from "next/image";
@@ -61,6 +62,7 @@ export default function ResultsSearchBar({ query }) {
     }
     setRoute({ from, to });
     setStoreDate(date);
+    saveRecentBusSearch({ from, to });
     router.push(busSearchHref({ from, to, date }));
   };
 

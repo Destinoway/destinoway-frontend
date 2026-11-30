@@ -1,3 +1,4 @@
+import { SECTION_DESCRIPTION_TYPE, SECTION_TITLE_TYPE } from "@/components/common/SectionHeading";
 import { CABIN_CLASSES } from "@/modules/bus/data/busHomeData";
 import Image from "next/image";
 
@@ -6,10 +7,10 @@ export default function CabinClasses() {
     <section className="mx-auto w-full max-w-[1233px] px-2.5 sm:px-4">
       <div className="px-0 pt-[14px] pb-5 sm:px-4 md:pt-[21px] md:pb-14">
         <p className="pt-[5.5px] text-xs leading-4 font-bold tracking-[0.6px] text-[#ba611e] uppercase">Cabin Classes</p>
-        <h2 className="pt-[2.5px] text-[30px] leading-9 font-extrabold tracking-[-0.75px] text-[#05144b]">
+        <h2 className={`${SECTION_TITLE_TYPE} pt-[2.5px] text-[#05144b]`}>
           Choose Your Comfort
         </h2>
-        <p className="mt-1 text-sm leading-5 text-[#5a6588]">
+        <p className={`${SECTION_DESCRIPTION_TYPE} mt-1 text-[#5a6588]`}>
           Find the coach type that fits your journey style, ergonomics, and budget.
         </p>
 

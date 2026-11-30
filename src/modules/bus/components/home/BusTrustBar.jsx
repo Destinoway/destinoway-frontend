@@ -12,7 +12,7 @@ export default function BusTrustBar() {
             className={`flex flex-col items-center justify-end gap-1 px-1 text-center ${i > 0 ? "border-l border-[#e4e4e4]" : ""}`}
           >
             <Image src={item.icon} alt="" width={item.size} height={item.size} />
-            <span className="text-[11px] leading-4 font-medium text-[#05144b] min-[400px]:text-xs">{item.title}</span>
+            <span className="text-xs leading-4 font-bold text-[#05144b]">{item.title}</span>
           </li>
         ))}
       </ul>
@@ -28,8 +28,8 @@ export default function BusTrustBar() {
           >
             <Image src={item.icon} alt="" width={item.size[0]} height={item.size[1]} className="shrink-0" />
             <div className="flex min-w-0 flex-col gap-1">
-              <h3 className="text-[13px] leading-5 font-medium text-[#05144b]">{item.title}</h3>
-              <p className="text-xs leading-5 text-[#44474f]">{item.text}</p>
+              <h3 className="text-[13px] leading-4.5 font-bold text-[#05144b]">{item.title}</h3>
+              <p className="text-xs leading-4 text-gray-500">{item.text}</p>
             </div>
           </li>
         ))}

@@ -6,12 +6,15 @@ import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
 import { App, DatePicker, Tooltip, Select } from "antd";
 import dayjs from "dayjs";
 import { busSearchHref } from "@/modules/bus/utils/busSearchHref";
+import { getRecentBusSearchesSnapshot, parseRecentBusSearches, saveRecentBusSearch, subscribeToRecentBusSearches } from "@/modules/bus/utils/recentBusSearches";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const IMG = "/images/bus";
+const mobileFieldLabel = "text-[11px] font-bold tracking-[0.08em] text-gray-500 uppercase md:hidden";
+const emptyRecentSearches = () => "[]";
 
 const SERVICE_TABS = [
   { key: "hotel", label: "Hotel", icon: `${IMG}/tab-hotel.svg`, size: [43.75, 43.75], href: "/" },
@@ -58,10 +61,23 @@ function ServiceTab({ tab }) {
   );
 }
 
-function CityField({ label, icon, iconSize, value, onChange, placeholder, options, loading, onSearch }) {
+function CityField({ label, icon, iconSize, value, onChange, placeholder, type }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const showPopular = !search.trim();
+  const popular = useBusStationSearch("", "popular", open && showPopular);
+  const matches = useBusStationSearch(search, type, open && !showPopular);
+  const stations = showPopular ? popular : matches;
+  const options = (stations.data ?? []).map(({ name, alternateCity }) => ({
+    label: name,
+    value: name,
+    alternateCity,
+  }));
+  const suggestions = [...new Map(options.map((option) => [option.value, option])).values()].slice(0, 5);
+
   return (
     <div className="flex min-w-0 flex-col gap-2 md:gap-0">
-      <label className="text-sm leading-[22px] font-semibold text-[#222] md:hidden">
+      <label className={mobileFieldLabel}>
         {label}
       </label>
       <div
@@ -75,12 +91,30 @@ function CityField({ label, icon, iconSize, value, onChange, placeholder, option
           <Select
             value={value || undefined}
             onChange={onChange}
-            showSearch={{ onSearch, filterOption: false }}
+            aria-label={label}
+            showSearch={{ searchValue: search, onSearch: setSearch, filterOption: false }}
+            onOpenChange={(nextOpen) => {
+              setOpen(nextOpen);
+              if (!nextOpen) setSearch("");
+            }}
             placeholder={placeholder}
-            options={options}
-            loading={loading}
+            listHeight={320}
+            options={showPopular && suggestions.length ? [{ label: "Popular cities", options: suggestions }] : options}
+            optionRender={({ data }) => (
+              <div className="flex items-center gap-2.5 px-1 py-1">
+                <Image src={`${IMG}/field-pin.svg`} alt="" width={13} height={16} />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{data.label}</span>
+                  {data.alternateCity && data.alternateCity.toLowerCase() !== data.label.toLowerCase() && (
+                    <span className="block truncate text-xs text-gray-500">{data.alternateCity}</span>
+                  )}
+                </span>
+              </div>
+            )}
+            loading={stations.isLoading}
+            notFoundContent={stations.isLoading ? "Loading cities…" : stations.isError ? "Unable to load cities" : showPopular ? "No popular cities available" : search.trim().length < 2 ? "Type at least 2 characters" : "No matching cities"}
             style={{ width: "100%" }}
-            className="ant-select-no-border"
+            className="ant-select-no-border font-jost! text-2xl! font-semibold! max-[777px]:text-[17px]! [&_.ant-select-selection-placeholder]:font-medium [&_input]:[font-family:inherit]"
           />
         </span>
       </div>
@@ -92,11 +126,11 @@ export default function BusHero() {
   const { message } = App.useApp();
   const router = useRouter();
   const { tripMode, from, to, date, setTripMode, setFrom, setTo, setDate, swap, setRoute } = useBusSearchStore();
-  const [fromSearchText, setFromSearchText] = useState("");
-  const [toSearchText, setToSearchText] = useState("");
-
-  const { data: fromOptions = [], isLoading: fromLoading } = useBusStationSearch(fromSearchText, "from");
-  const { data: toOptions = [], isLoading: toLoading } = useBusStationSearch(toSearchText, "to");
+  const recentSearches = parseRecentBusSearches(useSyncExternalStore(
+    subscribeToRecentBusSearches,
+    getRecentBusSearchesSnapshot,
+    emptyRecentSearches,
+  ));
 
   const selected = dayjs(date);
   const today = dayjs().startOf("day");
@@ -112,6 +146,7 @@ export default function BusHero() {
       message.warning({ content: "From and To cities can't be the same", key: "bus-search" });
       return;
     }
+    saveRecentBusSearch({ from, to });
     router.push(busSearchHref({ from, to, date }));
   };
 
@@ -119,12 +154,6 @@ export default function BusHero() {
     `flex h-5 w-[78px] items-center justify-center rounded-md text-[10px] leading-4 font-semibold transition-colors ${
       active ? "bg-[#ba611e] text-white" : "border border-[#e2e8f0] text-[#acacac] hover:text-[#5a6588]"
     }`;
-
-  const stationOptions = (stations) =>
-    stations.map((station) => ({
-      label: station.name,
-      value: station.name,
-    }));
 
   return (
     <section id="bus-search" className="relative w-full scroll-mt-4 bg-white">
@@ -186,10 +215,8 @@ export default function BusHero() {
               iconSize={[16.67, 16.67]}
               value={from}
               onChange={setFrom}
-              placeholder="Jaipur, Sindhi Camp"
-              options={stationOptions(fromOptions)}
-              loading={fromLoading}
-              onSearch={setFromSearchText}
+              placeholder="Select origin city"
+              type="from"
             />
 
             <button
@@ -207,14 +234,12 @@ export default function BusHero() {
               iconSize={[14.85, 18.52]}
               value={to}
               onChange={setTo}
-              placeholder="Delhi, Kashmiri Gate"
-              options={stationOptions(toOptions)}
-              loading={toLoading}
-              onSearch={setToSearchText}
+              placeholder="Select destination city"
+              type="to"
             />
 
             <div className="flex flex-col gap-2 md:gap-0">
-              <span className="text-sm leading-[22px] font-semibold text-[#222] md:hidden">Journey Date</span>
+              <span className={mobileFieldLabel}>Journey Date</span>
               <div className="flex h-[65px] items-center gap-3 rounded-md border-[0.667px] border-[#d9d9d9] bg-white px-4 md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]">
                 <div className="relative flex min-w-0 flex-1 items-center gap-3 max-md:gap-5">
                   <Image src={`${IMG}/field-calendar.svg`} alt="" width={16.69} height={18.52} className="shrink-0" />
@@ -223,15 +248,14 @@ export default function BusHero() {
                       Journey Date
                     </span>
                     <span className="flex items-baseline gap-1 whitespace-nowrap">
-                      <span className="text-lg leading-6 font-bold text-[#05144b] min-[400px]:text-xl md:text-base">
+                      <span className="font-jost text-[22px] leading-none font-semibold text-[#05144b]">
                         {selected.format("DD")}
                       </span>
-                      <span className="text-lg leading-4 font-semibold text-[#5a6588] min-[400px]:text-xl md:text-xs">
+                      <span className="text-xs leading-4 font-semibold text-[#5a6588]">
                         {selected.format("MMM YYYY")}
                       </span>
-                      <span className="text-lg leading-4 font-semibold text-[#ba611e] min-[400px]:text-xl md:text-xs">
-                        <span className="min-[440px]:hidden">{selected.format("ddd")}</span>
-                        <span className="hidden min-[440px]:inline">{selected.format("dddd")}</span>
+                      <span className="text-[11px] leading-4 font-medium text-[#ba611e]">
+                        {selected.format("ddd")}
                       </span>
                     </span>
                   </div>
@@ -264,13 +288,28 @@ export default function BusHero() {
             <button
               type="button"
               onClick={handleSearch}
-              className="mx-auto mt-1 flex h-[52px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ba611e] px-6 py-3 text-xl leading-6 font-bold text-white shadow-[0_10px_15px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)] transition-colors hover:bg-[#a35419] md:mt-0 md:h-[60px] md:max-w-none md:text-base md:shadow-[0_10px_15px_-3px_rgba(186,97,30,0.3),0_4px_6px_-4px_rgba(186,97,30,0.3)] lg:w-[190px] lg:justify-self-end"
+              className="mx-auto mt-1 flex h-[52px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ba611e] px-6 py-3 text-[18px] leading-6 font-bold text-white shadow-[0_10px_15px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)] transition-colors hover:bg-[#a35419] max-[777px]:text-[17px] max-[777px]:tracking-wide md:mt-0 md:h-[60px] md:max-w-none md:shadow-[0_10px_15px_-3px_rgba(186,97,30,0.3),0_4px_6px_-4px_rgba(186,97,30,0.3)] lg:w-[190px] lg:justify-self-end"
             >
               Search
               <Image src={`${IMG}/search-arrow.svg`} alt="" width={13.5} height={13.5} className="max-md:size-4" />
             </button>
           </div>
 
+          {recentSearches.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-3 md:mt-0">
+              <span className="text-xs font-bold text-[#05144b]">Recent searches</span>
+              {recentSearches.map((route) => (
+                <button
+                  key={JSON.stringify([route.from, route.to])}
+                  type="button"
+                  onClick={() => setRoute(route)}
+                  className="cursor-pointer rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-xs font-medium text-[#1e293b] hover:bg-[#ffedd5]"
+                >
+                  {route.from} &rarr; {route.to}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="hidden flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-[17px] pb-1 md:flex">
             <span className="text-xs leading-4 font-bold tracking-[0.6px] text-[#05144b] uppercase">Popular Routes:</span>
             {POPULAR_ROUTES.map((route, i) => (

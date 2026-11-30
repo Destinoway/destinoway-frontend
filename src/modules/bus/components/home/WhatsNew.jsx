@@ -1,11 +1,12 @@
+import { SECTION_DESCRIPTION_TYPE, SECTION_TITLE_TYPE } from "@/components/common/SectionHeading";
 import { WHATS_NEW } from "@/modules/bus/data/busHomeData";
 import Image from "next/image";
 
 export default function WhatsNew() {
   return (
     <section className="mx-auto mt-6 hidden w-full max-w-[1233px] px-4 pb-12 md:block">
-      <h2 className="text-2xl leading-8 font-bold text-[#0f172a]">What&apos;s New on Destinoway</h2>
-      <p className="mt-0.5 text-sm leading-5 text-[#64748b]">
+      <h2 className={`${SECTION_TITLE_TYPE} text-[#0f172a]`}>What&apos;s New on Destinoway</h2>
+      <p className={`${SECTION_DESCRIPTION_TYPE} mt-0.5 text-[#64748b]`}>
         Passenger-first innovations engineered for peace of mind, flexibility, and real-time transit safety.
       </p>
 
