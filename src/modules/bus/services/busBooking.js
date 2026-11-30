@@ -34,6 +34,15 @@ export async function fetchBusPaymentStatus(bookingId) {
   return readData(await api.get(`${paymentPath(bookingId)}/status`, { timeout }));
 }
 
+export function canReconcileBusBooking({ paymentStatus, supplierStatus }) {
+  return paymentStatus === "captured" &&
+    ["pending_confirmation", "unknown"].includes(supplierStatus);
+}
+
+export async function reconcileBusPayment(bookingId) {
+  return readData(await api.post(`${paymentPath(bookingId)}/reconcile`, undefined, { timeout }));
+}
+
 export async function cancelBusBooking(bookingId, remarks) {
   return readData(await api.post(`${paymentPath(bookingId)}/cancel`, { remarks }, { timeout }));
 }

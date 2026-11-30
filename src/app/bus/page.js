@@ -1,5 +1,4 @@
 import BusHero from "@/modules/bus/components/home/BusHero";
-import BusOffers from "@/modules/bus/components/home/BusOffers";
 import BusTrustBar from "@/modules/bus/components/home/BusTrustBar";
 import CabinClasses from "@/modules/bus/components/home/CabinClasses";
 import RtcPartners from "@/modules/bus/components/home/RtcPartners";
@@ -23,7 +22,7 @@ export async function generateMetadata() {
   const title = cms?.metaTitle || "Bus Ticket Booking Online | Destinoway";
   const description =
     cms?.metaDescription ||
-    "Book bus tickets online with Destinoway. AC sleeper, Volvo and state RTC buses with free cancellation, live GPS tracking and exclusive offers.";
+    "Search and book bus tickets online with Destinoway. Compare AC sleeper, Volvo and state RTC buses.";
 
   return {
     title,
@@ -52,7 +51,6 @@ export default async function BusPage() {
     <>
       <BusHero />
       <BusTrustBar />
-      <BusOffers />
       <TrendingRoutes />
       <WhatsNew />
       <CabinClasses />

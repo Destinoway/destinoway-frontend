@@ -64,7 +64,6 @@ export default function BusBooking({ params }) {
   const [contactEdits, setContactEdits] = useState(() => saved?.contact || { phone: null, email: null });
   const [errors, setErrors] = useState({ errs: [], contactErr: {} });
   const [travelerOpen, setTravelerOpen] = useState(false);
-  const [saveProfile, setSaveProfile] = useState(true);
 
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -124,7 +123,7 @@ export default function BusBooking({ params }) {
       }, 50);
       return;
     }
-    const details = { passengers, contact: { ...contact, email: contact.email.trim() }, saveProfile };
+    const details = { passengers, contact: { ...contact, email: contact.email.trim() } };
     if (!writeBookingSession(params, details)) {
       message.error("Could not save your booking details in this tab.");
       return;
@@ -206,7 +205,7 @@ export default function BusBooking({ params }) {
                   <div className="flex flex-col gap-0.5">
                     <p className="text-base leading-5 font-semibold tracking-[0.14px] text-[#0b1c30]">Have a Destinoway Account?</p>
                     <p className="text-xs leading-4 text-[#45464f]">
-                      Log in to autofill co-travelers and earn <strong>₹150 DestinoCoins</strong> on this trip.
+                      Log in to continue to payment and find your ticket in booking history.
                     </p>
                   </div>
                 </div>
@@ -227,14 +226,12 @@ export default function BusBooking({ params }) {
               errors={errors.errs}
               open={travelerOpen}
               setOpen={setTravelerOpen}
-              saveProfile={saveProfile}
-              setSaveProfile={setSaveProfile}
             />
 
             <section id="contact-info" className={`${card} scroll-mt-6 sm:min-h-[196px] drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)]`}>
               <h2 className="text-xl leading-6 font-semibold text-[#0b1c30] sm:text-2xl">Contact Information</h2>
               <p className="pt-1.5 pb-4 text-xs leading-4 text-[#45464f]">
-                Your confirmed M-ticket, driver live GPS tracking link, and tax invoice will be sent here.
+                Enter the contact details for this booking.
               </p>
               <div className="grid grid-cols-1 gap-4 pb-2 md:grid-cols-2">
                 <div className="flex flex-col gap-2.5">
@@ -312,17 +309,8 @@ export default function BusBooking({ params }) {
             </section>
           </div>
 
-          <aside aria-label="Fare and offers" className="flex flex-col gap-6">
+          <aside aria-label="Fare details">
             <PriceDetails estimatedTotal={estimatedFare} seatCount={seats.length} />
-            <section className={`${card} shadow-[1px_1px_5px_rgba(0,0,0,0.2)]`} aria-labelledby="booking-offers">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="booking-offers" className="text-xl font-semibold text-[#0b1c30]">Offers &amp; Promo Code</h2>
-                <Image src={`${IMG}/ticket.svg`} alt="" width={15} height={12} />
-              </div>
-              <p className="mt-2 rounded-xl bg-[#eff4ff] p-4 text-sm text-[#45464f]">
-                Promo codes are currently unavailable for bus bookings.
-              </p>
-            </section>
           </aside>
         </div>
       </div>

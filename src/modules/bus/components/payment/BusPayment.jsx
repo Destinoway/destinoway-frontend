@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
-import { createBusPaymentOrder, fetchBusPaymentStatus, verifyBusPayment } from "@/modules/bus/services/busBooking";
+import { canReconcileBusBooking, createBusPaymentOrder, fetchBusPaymentStatus, reconcileBusPayment, verifyBusPayment } from "@/modules/bus/services/busBooking";
 import { loadRazorpay } from "@/modules/payments/utils/loadRazorpay";
 import { busBookingHrefFromParams, busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { CheckCircleFilled, ClockCircleOutlined, InfoCircleFilled } from "@ant-design/icons";
@@ -180,6 +180,11 @@ export default function BusPayment({ params }) {
     try {
       const { bookingId } = itinerary;
       const status = await fetchBusPaymentStatus(bookingId);
+      if (!pay && canReconcileBusBooking(status)) {
+        saveStatus(seatKey, status);
+        saveStatus(seatKey, await reconcileBusPayment(bookingId));
+        return;
+      }
       if (
         !pay ||
         status.supplierStatus !== "not_started" ||

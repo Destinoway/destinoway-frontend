@@ -77,39 +77,6 @@ export default function BusPageSkeleton() {
         </div>
       </Container>
 
-      {/* Offers */}
-      <Container className="mt-6">
-        <div className="rounded-[14px] bg-[rgba(226,145,16,0.12)] px-4 py-[18px]">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-2">
-              <Bone className="h-7 w-48 bg-white/70" />
-              <Bone className="h-4 w-80 max-w-full bg-white/70" />
-            </div>
-            <div className="flex gap-1.5">
-              {[0, 1, 2, 3].map((i) => (
-                <Bone key={i} className="h-8 w-20 rounded-full bg-white/70" />
-              ))}
-            </div>
-          </div>
-          <div className="mt-6 flex gap-4 overflow-hidden">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="flex h-[198px] w-[260px] shrink-0 flex-col justify-between rounded-2xl bg-white p-[17px] md:flex-1">
-                <div className="flex flex-col gap-2">
-                  <div className="flex justify-between">
-                    <Bone className="h-5 w-16" />
-                    <Bone className="h-3 w-20" />
-                  </div>
-                  <Bone className="h-5 w-4/5" />
-                  <Bone className="h-3 w-full" />
-                  <Bone className="h-3 w-2/3" />
-                </div>
-                <Bone className="h-7 w-28 rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </Container>
-
       {/* Trending destinations */}
       <Container className="mt-8">
         <SectionHeader wide />

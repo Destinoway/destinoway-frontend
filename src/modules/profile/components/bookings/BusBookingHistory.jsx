@@ -2,9 +2,11 @@
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
 import {
+  canReconcileBusBooking,
   cancelBusBooking,
   fetchBusBooking,
   fetchBusBookings,
+  reconcileBusPayment,
 } from "@/modules/bus/services/busBooking";
 import {
   ArrowRightOutlined,
@@ -250,7 +252,7 @@ function journeyPointDetails(point, fallback) {
   );
 }
 
-function BusBookingDetails({ booking, userId }) {
+function BusBookingDetails({ booking, userId, refreshStatus, refreshing }) {
   const { journey, passengers, contact } = booking;
   const [shareOpen, setShareOpen] = useState(false);
   const shareText = [
@@ -373,6 +375,14 @@ function BusBookingDetails({ booking, userId }) {
                 ["PNR", booking.supplierPnr],
                 ["Ticket number", booking.ticketNumber],
                 ["Cancellation reference", booking.cancellationId],
+                [
+                  "Refund status",
+                  booking.paymentStatus === "refunded"
+                    ? "Refunded"
+                    : booking.paymentStatus === "refund_pending"
+                      ? "Refund pending"
+                      : null,
+                ],
                 ["Refund reference", booking.refundId],
                 ["Contact email", contact?.email],
                 ["Contact phone", contact?.phone],
@@ -388,6 +398,11 @@ function BusBookingDetails({ booking, userId }) {
               </div>
             )}
             <div className="flex flex-wrap gap-2">
+              {refreshStatus && (
+                <Button loading={refreshing} onClick={refreshStatus}>
+                  Refresh ticket status
+                </Button>
+              )}
               <Button
                 icon={<ShareAltOutlined />}
                 onClick={() => setShareOpen(true)}
@@ -541,13 +556,41 @@ export default function BusBookingHistory() {
 
 export function BusTicketPage({ bookingId }) {
   const { session, isAuthenticated } = useAuthGuard();
+  const { message } = App.useApp();
+  const queryClient = useQueryClient();
   const userId = session?.user?.id;
+  const detailKey = ["bus-booking", userId, bookingId];
   const details = useQuery({
-    queryKey: ["bus-booking", userId, bookingId],
+    queryKey: detailKey,
     queryFn: ({ signal }) => fetchBusBooking(bookingId, { signal }),
     enabled: isAuthenticated,
     retry: 1,
   });
+  const refresh = useMutation({
+    mutationFn: async (booking) => {
+      if (canReconcileBusBooking(booking)) {
+        await reconcileBusPayment(booking.bookingId);
+      }
+    },
+    onError: (error) => {
+      message.error(
+        error.response?.data?.message || "Could not refresh the ticket status.",
+      );
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: detailKey }),
+        queryClient.invalidateQueries({ queryKey: ["bus-bookings", userId] }),
+      ]),
+  });
+  const booking = details.data;
+  const canRefresh =
+    booking &&
+    (canReconcileBusBooking(booking) ||
+      (booking.paymentStatus === "captured" &&
+        booking.supplierStatus !== "confirmed") ||
+      booking.paymentStatus === "refund_pending" ||
+      Boolean(booking.cancellationStatus));
 
   return (
     <div className="space-y-4">
@@ -572,8 +615,19 @@ export function BusTicketPage({ bookingId }) {
           </LoadError>
         </div>
       )}
-      {isAuthenticated && details.data && (
-        <BusBookingDetails booking={details.data} userId={userId} />
+      {isAuthenticated && booking && (
+        <BusBookingDetails
+          booking={booking}
+          userId={userId}
+          refreshStatus={
+            canRefresh
+              ? () => {
+                  if (!refresh.isPending) refresh.mutate(booking);
+                }
+              : undefined
+          }
+          refreshing={refresh.isPending}
+        />
       )}
     </div>
   );

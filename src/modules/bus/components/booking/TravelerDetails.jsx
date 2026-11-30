@@ -119,7 +119,7 @@ function PassengerCard({ index, seat, value, errors, onChange }) {
   );
 }
 
-export default function TravelerDetails({ seats, passengers, setPassengers, errors, open, setOpen, saveProfile, setSaveProfile }) {
+export default function TravelerDetails({ seats, passengers, setPassengers, errors, open, setOpen }) {
   return (
     <section
       id="traveler-details"
@@ -156,15 +156,6 @@ export default function TravelerDetails({ seats, passengers, setPassengers, erro
               onChange={(v) => setPassengers(passengers.map((p, j) => (j === i ? v : p)))}
             />
           ))}
-          <label className="flex cursor-pointer items-center gap-2 pt-2 text-xs leading-4 text-[#45464f]">
-            <input
-              type="checkbox"
-              checked={saveProfile}
-              onChange={(e) => setSaveProfile(e.target.checked)}
-              className="size-4 accent-[#0075ff]"
-            />
-            Save traveler details to Destinoway profile for 1-click booking on return and future trips
-          </label>
         </div>
       )}
     </section>
