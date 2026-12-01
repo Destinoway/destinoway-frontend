@@ -20,6 +20,8 @@ const BERTH_STYLES = {
 function Berth({ seat, selected, onToggle, price }) {
   const booked = seat.state === "unavailable";
   const s = BERTH_STYLES[selected ? "selected" : seat.state];
+  const vertical = seat.height > seat.width;
+  const compact = !vertical && seat.width === 1;
   const who = seat.state === "availableMale" ? ", male only" : seat.state === "availableFemale" ? ", female only" : "";
   return (
     <button
@@ -29,17 +31,17 @@ function Berth({ seat, selected, onToggle, price }) {
       aria-label={`Berth ${seat.id}${booked ? ", unavailable" : `, ₹${price}${who}`}`}
       title={booked ? `${seat.id} · Unavailable` : `${seat.id} · ₹${price}`}
       onClick={() => onToggle(seat)}
-      className={`flex h-[30px] w-12 shrink-0 items-center justify-center rounded-md ${
+      className={`flex h-full w-full min-w-0 items-center justify-center rounded-md ${
         booked ? "cursor-not-allowed opacity-50" : "cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--theme-border)]/50"
       }`}
     >
       <span
-        className={`flex h-6 w-[49px] items-center justify-between rounded border p-[5px] drop-shadow-[0_2px_2px_rgba(0,0,0,0.04)] transition-transform ${s.box} ${
-          booked ? "" : "hover:scale-105"
+        className={`flex min-w-0 items-center justify-between gap-0.5 rounded border ${s.box} ${
+          vertical ? "h-full max-h-12 w-6 flex-col py-1" : "h-6 w-full max-w-12 px-0.5"
         }`}
       >
-        <span className={`h-full w-2 rounded-[2px] border-r shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] ${s.pillow}`} />
-        <span className={`text-xs leading-4 font-extrabold ${s.text}`}>{seat.id}</span>
+        <span className={`shrink-0 rounded-[2px] shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] ${s.pillow} ${vertical ? "h-1.5 w-3 border-b" : compact ? "h-3 w-1 border-r" : "h-3 w-2 border-r"}`} />
+        <span className={`min-w-0 truncate font-extrabold leading-4 ${compact || vertical ? "text-[9px]" : "text-xs"} ${s.text}`}>{seat.id}</span>
       </span>
     </button>
   );
@@ -78,17 +80,17 @@ function Seat({ seat, selected, onToggle, price }) {
 
 function CoachMap({ seats, selected, onToggle }) {
   return (
-    <div className="overflow-x-auto pb-2 [scrollbar-width:thin]">
-      <div className="flex w-max gap-4 rounded-[10px] border border-[#c3c3c3] bg-[#f2f9ff] p-4">
-        <div className="flex min-w-12 flex-col items-center justify-between gap-4 rounded-md bg-[#d8dde3] p-2">
+    <div role="region" aria-label="Coach seat map" tabIndex={0} className="min-w-0 overflow-x-auto pb-2 [scrollbar-width:thin] focus-visible:outline-2">
+      <div className="inline-flex min-w-full gap-2 rounded-[10px] border border-[#c3c3c3] bg-[#f2f9ff] p-2 sm:gap-3 sm:p-3">
+        <div className="flex w-9 shrink-0 flex-col items-center justify-between gap-4 rounded-md bg-[#d8dde3] p-1.5 sm:w-11">
           <Image src={`${RESULTS_IMG}/x-container2.svg`} alt="" width={26} height={26} />
           <span className="text-[10px] font-bold uppercase text-[#475569]">Front</span>
         </div>
-        <div className="grid auto-cols-[32px] auto-rows-[32px] place-items-center gap-1" aria-label="Coach layout">
+        <div className="grid auto-cols-[32px] auto-rows-[32px] gap-1">
           {seats.map((seat) => {
             const SeatButton = seat.berth ? Berth : Seat;
             return (
-              <div key={seat.key} style={{
+              <div key={seat.key} className="flex min-w-0 items-center justify-center" style={{
                 gridRow: `${seat.row + 1} / span ${seat.height}`,
                 gridColumn: `${seat.column + 1} / span ${seat.width}`,
               }}>
@@ -124,7 +126,7 @@ function PointsPanel({ bus, pickup, drop, setPickup, setDrop }) {
     }`;
 
   return (
-    <div className="flex w-full flex-col overflow-hidden rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)]">
+    <div className="flex w-full min-w-0 flex-col self-start overflow-hidden rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)]">
       <div role="tablist" className="flex border-b border-[rgba(198,197,209,0.2)] bg-[var(--theme-website-background)]">
         <button type="button" role="tab" aria-selected={tab === "pickup"} onClick={() => setTab("pickup")} className={tabCls(tab === "pickup")}>
           Select Pickup Point
@@ -158,12 +160,12 @@ function PointsPanel({ bus, pickup, drop, setPickup, setDrop }) {
                     active ? "border-[rgba(5,20,75,0.3)]" : "border-[rgba(198,197,209,0.2)] hover:border-[rgba(5,20,75,0.2)]"
                   }`}
                 >
-                  <span className="flex gap-3">
+                  <span className="flex min-w-0 gap-2 sm:gap-3">
                     <span className="flex w-[41px] shrink-0 flex-col">
                       <span className="text-[15px] font-extrabold text-[var(--theme-text-primary)]">{p.time}</span>
                       <span className="text-[11px] text-[#45464f]">{p.day}</span>
                     </span>
-                    <span className="flex flex-col">
+                    <span className="flex min-w-0 flex-col wrap-anywhere">
                       <span className="text-sm font-bold text-[var(--theme-text-primary)]">{p.name}</span>
                       <span className="text-[11px] leading-4 text-[#45464f]">{p.address}</span>
                     </span>
@@ -253,12 +255,12 @@ export default function SeatSelector({ bus }) {
   ];
 
   return (
-    <div className="border-t border-[rgba(198,197,209,0.3)] bg-[#eff4ff] p-4 sm:px-6 sm:pt-[25px] sm:pb-6">
-      <div className="flex flex-col gap-3 pb-1 xl:flex-row xl:items-start xl:justify-between">
-        <div className="flex items-center gap-2">
+    <div className="@container border-t border-[rgba(198,197,209,0.3)] bg-[#eff4ff] p-3 sm:p-5">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-base font-bold whitespace-nowrap text-[var(--theme-text-primary)] sm:text-lg">Seat Selection</h3>
           {deckKeys.length > 1 && (
-            <div role="tablist" aria-label="Deck" className="flex rounded-lg border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[5px]">
+            <div role="tablist" aria-label="Deck" className="flex max-w-full flex-wrap rounded-lg border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[5px]">
               {deckKeys.map((k) => (
                 <button
                   key={k}
@@ -276,7 +278,7 @@ export default function SeatSelector({ bus }) {
             </div>
           )}
         </div>
-        <ul className="grid max-w-[482px] grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4" aria-label="Seat legend">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Seat legend">
           {legend.map((l) => (
             <li key={l.label} className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--theme-text-primary)]">
               {hasBerths ? (
@@ -290,30 +292,29 @@ export default function SeatSelector({ bus }) {
         </ul>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_345px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <CoachMap seats={bus.decks[deck]} selected={selected} onToggle={toggleSeat} />
-          <div className="flex flex-col gap-1.5 rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[15px] lg:max-w-[514px]">
-            <p className="text-lg font-medium text-[#45464f] sm:text-xl">
-              Selected Seat:{" "}
-              <span className="font-bold text-[var(--theme-text-primary)]">{selectedSeats.length ? selectedSeats.map((seat) => seat.id).join(", ") : "None"}</span>
-            </p>
-            <p className="flex items-center gap-1.5 font-bold">
-              <span className="text-base text-[var(--theme-text-primary)]">Bus Fare:</span>
-              <span className="text-xl text-[var(--theme-text-secondary)]">₹{fare}</span>
-            </p>
-            <button
-              type="button"
-              onClick={proceed}
-              disabled={!canProceed}
-              className="self-start rounded-lg bg-[var(--theme-primary)] px-4 py-2 text-sm font-bold text-[var(--theme-white)] disabled:opacity-50"
-            >
-              Proceed to Passenger Info
-            </button>
-          </div>
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 @[800px]:grid-cols-[minmax(0,1fr)_minmax(240px,32%)] @[800px]:grid-rows-[auto_1fr]">
+        <CoachMap seats={bus.decks[deck]} selected={selected} onToggle={toggleSeat} />
+        <div className="min-w-0 @[800px]:col-start-2 @[800px]:row-span-2 @[800px]:row-start-1">
+          <PointsPanel bus={bus} pickup={pickup} drop={drop} setPickup={setPickup} setDrop={setDrop} />
         </div>
-
-        <PointsPanel bus={bus} pickup={pickup} drop={drop} setPickup={setPickup} setDrop={setDrop} />
+        <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[15px] @[800px]:col-start-1 @[800px]:row-start-2">
+          <p className="text-lg font-medium text-[#45464f] sm:text-xl">
+            Selected Seat:{" "}
+            <span className="font-bold text-[var(--theme-text-primary)]">{selectedSeats.length ? selectedSeats.map((seat) => seat.id).join(", ") : "None"}</span>
+          </p>
+          <p className="flex items-center gap-1.5 font-bold">
+            <span className="text-base text-[var(--theme-text-primary)]">Bus Fare:</span>
+            <span className="text-xl text-[var(--theme-text-secondary)]">₹{fare}</span>
+          </p>
+          <button
+            type="button"
+            onClick={proceed}
+            disabled={!canProceed}
+            className="w-full rounded-lg bg-[var(--theme-primary)] px-4 py-2 text-sm font-bold text-[var(--theme-white)] disabled:opacity-50 sm:w-auto sm:self-start"
+          >
+            Proceed to Passenger Info
+          </button>
+        </div>
       </div>
     </div>
   );

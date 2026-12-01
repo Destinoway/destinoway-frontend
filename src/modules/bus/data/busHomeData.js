@@ -156,62 +156,6 @@ export const ROUTE_BADGES = [
   { label: "Clean Rest Stops", icon: `${IMG}/badge-food.svg` },
 ];
 
-export const ROUTE_FILTERS = [
-  { from: "Delhi", to: "Manali" },
-  { from: "Mumbai", to: "Goa" },
-  { from: "Bangalore", to: "Ooty" },
-  { from: "Jaipur", to: "Udaipur" },
-  { from: "Chandigarh", to: "Shimla" },
-];
-
-export const TRENDING_ROUTES = [
-  {
-    id: "delhi-manali",
-    from: "Delhi",
-    to: "Manali",
-    title: "Delhi to Manali Snow Valley",
-    image: `${IMG}/route-manali.png`,
-    badge: "Daily Overnight",
-    badgeBg: "rgba(11,59,44,0.9)",
-    price: "₹799",
-    unit: "/seat",
-    duration: "11h 30m",
-    rating: "4.9 (1,240 reviews)",
-    text: "AC Multi-Axle Volvo with sanitized sleeper berths, continuous air purification, and scenic Himalayan pit-stops.",
-    availability: "32 Seats Available",
-  },
-  {
-    id: "mumbai-goa",
-    from: "Mumbai",
-    to: "Goa",
-    title: "Mumbai to Goa Highway Express",
-    image: `${IMG}/route-sleeper.png`,
-    badge: "VIP Sleeper Pods",
-    badgeBg: "#f59e0b",
-    price: "₹1,199",
-    unit: "/berth",
-    duration: "8h 15m",
-    rating: "4.95 (3,100 reviews)",
-    text: "First class individual privacy suites, individual multimedia LED screens, complimentary refreshments, and quiet sleep zones.",
-    availability: "6 VIP Berths Left",
-  },
-  {
-    id: "jaipur-delhi",
-    from: "Jaipur",
-    to: "Delhi",
-    title: "Jaipur to New Delhi Airport Express",
-    image: `${IMG}/route-express.png`,
-    badge: "Instant GPS",
-    badgeBg: "#047857",
-    price: "₹449",
-    unit: "/seat",
-    duration: "4h 45m",
-    rating: "4.88 (850 reviews)",
-    text: "High-frequency hourly non-stop express buses with live GPS telemetry tracking and designated Terminal 3 drop-off.",
-    availability: "Running Every 30 Mins",
-  },
-];
-
 export const WHATS_NEW = [
   {
     title: "Free Cancellation",
