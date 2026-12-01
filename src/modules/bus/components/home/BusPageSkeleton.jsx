@@ -77,8 +77,26 @@ export default function BusPageSkeleton() {
         </div>
       </Container>
 
+      {/* Offers */}
+      <Container className="mt-6">
+        <div className="flex flex-col gap-6 rounded-[14px] bg-[rgba(226,145,16,0.18)] px-4 py-[18px]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-1">
+              <Bone className="h-8 w-40" />
+              <Bone className="h-5 w-80 max-w-full" />
+            </div>
+            <Bone className="h-8 w-80 max-w-full rounded-full" />
+          </div>
+          <div className="flex gap-4 overflow-hidden">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Bone key={index} className="h-[198px] min-w-[260px] flex-1 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </Container>
+
       {/* Trending destinations */}
-      <Container className="mt-8">
+      <Container className="mt-6">
         <SectionHeader wide />
         <div className="mt-6 flex gap-2 overflow-hidden">
           {Array.from({ length: 6 }).map((_, i) => (

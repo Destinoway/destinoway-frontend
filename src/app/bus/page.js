@@ -1,3 +1,4 @@
+import BusOffers from "@/modules/bus/components/home/BusOffers";
 import BusHero from "@/modules/bus/components/home/BusHero";
 import BusTrustBar from "@/modules/bus/components/home/BusTrustBar";
 import CabinClasses from "@/modules/bus/components/home/CabinClasses";
@@ -51,6 +52,7 @@ export default async function BusPage() {
     <>
       <BusHero />
       <BusTrustBar />
+      <BusOffers />
       <TrendingRoutes />
       <WhatsNew />
       <CabinClasses />
