@@ -7,7 +7,12 @@ import {
 } from "@ant-design/icons";
 import { App, Modal } from "antd";
 
-export default function ShareBookingModal({ open, onClose, shareText }) {
+export default function ShareBookingModal({
+  open,
+  onClose,
+  shareText,
+  shareNote = "The booking information will be shared exactly as shown in your reservation details.",
+}) {
   const { message } = App.useApp();
   const handleWhatsApp = () => {
     const text = encodeURIComponent(shareText);
@@ -82,8 +87,7 @@ export default function ShareBookingModal({ open, onClose, shareText }) {
         {/* INFO BOX */}
         <div className="mt-5 rounded-lg border border-[#d9ecf8] bg-[#edf7ff] p-3">
           <p className="mb-0 text-[13px] text-[#3b82b6]">
-            The booking information will be shared exactly as shown in your
-            reservation details.
+            {shareNote}
           </p>
         </div>
       </div>

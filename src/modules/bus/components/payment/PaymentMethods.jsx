@@ -86,7 +86,7 @@ export function validateCard(card, method) {
 
 const label = "text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#45464f]";
 const input = (err) =>
-  `h-10 w-full rounded-lg bg-white px-4 text-sm text-[#0b1c30] shadow-[0_1px_2px_rgba(0,0,0,0.05)] outline-none ring-1 placeholder:text-[#999] focus:ring-[#05144b] ${
+  `h-10 w-full rounded-lg bg-[var(--theme-white)] px-4 text-sm text-[var(--theme-text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] outline-none ring-1 placeholder:text-[#999] focus:ring-[var(--theme-border)] ${
     err ? "ring-[#dc2626]" : "ring-transparent"
   }`;
 
@@ -94,9 +94,9 @@ function PanelHeader({ title, pill, children }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg leading-6 font-medium text-[#0b1c30]">{title}</h3>
+        <h3 className="text-lg leading-6 font-medium text-[var(--theme-text-primary)]">{title}</h3>
         {pill && (
-          <span className="rounded-full bg-[#eff4ff] px-2 py-0.5 text-[11px] leading-[14px] font-semibold tracking-[0.33px] text-[#ba611e]">
+          <span className="rounded-full bg-[#eff4ff] px-2 py-0.5 text-[11px] leading-[14px] font-semibold tracking-[0.33px] text-[var(--theme-text-secondary)]">
             {pill}
           </span>
         )}
@@ -116,12 +116,12 @@ function OptionList({ name, options, value, onChange }) {
           <label
             key={key}
             className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ${
-              active ? "bg-[#e5eeff] ring-[#05144b]" : "bg-[rgba(239,244,255,0.7)] ring-transparent hover:ring-[#05144b]/30"
+              active ? "bg-[#e5eeff] ring-[var(--theme-border)]" : "bg-[rgba(239,244,255,0.7)] ring-transparent hover:ring-[var(--theme-border)]/30"
             }`}
           >
-            <input type="radio" name={name} checked={active} onChange={() => onChange(key)} className="size-4 accent-[#05144b]" />
+            <input type="radio" name={name} checked={active} onChange={() => onChange(key)} className="size-4 accent-[var(--theme-secondary)]" />
             <span className="flex flex-col">
-              <span className="text-sm font-semibold text-[#0b1c30]">{o.label || o}</span>
+              <span className="text-sm font-semibold text-[var(--theme-text-primary)]">{o.label || o}</span>
               {o.note && <span className="text-xs text-[#45464f]">{o.note}</span>}
             </span>
           </label>
@@ -154,36 +154,36 @@ function UpiPanel({ total, upi, setUpi, error }) {
         <ol className="list-inside list-decimal">
           <li>Open any UPI application on your mobile phone.</li>
           <li>
-            Scan the dynamic QR code below to approve <strong className="text-[#0b1c30]">{inr(total)}</strong> directly.
+            Scan the dynamic QR code below to approve <strong className="text-[var(--theme-text-primary)]">{inr(total)}</strong> directly.
           </li>
         </ol>
       </PanelHeader>
 
       <ul className="flex flex-wrap gap-1" aria-label="Supported UPI apps">
         {UPI_APPS.map((a) => (
-          <li key={a} className="rounded bg-[#eff4ff] px-2 py-1 text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[#0b1c30]">
+          <li key={a} className="rounded bg-[#eff4ff] px-2 py-1 text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[var(--theme-text-primary)]">
             {a}
           </li>
         ))}
       </ul>
 
       <div className="flex flex-col items-center gap-6 rounded-xl bg-[#eff4ff] p-4 sm:flex-row">
-        <div className="flex shrink-0 flex-col items-center rounded-xl bg-white p-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]">
+        <div className="flex shrink-0 flex-col items-center rounded-xl bg-[var(--theme-white)] p-2 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]">
           <Image src={`${IMG}/qr.svg`} alt="UPI QR code for this booking" width={160} height={160} />
-          <span className="flex items-center gap-1 pt-1 text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[#0b1c30]">
+          <span className="flex items-center gap-1 pt-1 text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[var(--theme-text-primary)]">
             <span className="size-2 animate-pulse rounded-full bg-[#fd9d25]" /> Dynamic QR Active
           </span>
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-[#45464f]">Direct Payment Link</span>
           <p className="flex items-baseline gap-1">
-            <span className="text-[32px] leading-10 font-bold tracking-[-1.42px] text-[#0b1c30]">{inr(total).replace("₹", "₹ ")}</span>
+            <span className="text-[32px] leading-10 font-bold tracking-[-1.42px] text-[var(--theme-text-primary)]">{inr(total).replace("₹", "₹ ")}</span>
             <span className="text-xs leading-4 text-[#45464f]">INR (incl. GST)</span>
           </p>
           <p className="max-w-[240px] text-xs leading-4 text-[#45464f]">
             Scan with Google Pay, PhonePe, Paytm or any BHIM-certified banking app. Real-time confirmation in under 3 seconds.
           </p>
-          <p className="flex items-center gap-1 rounded bg-[#e5eeff] px-2 py-1 text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#0b1c30]">
+          <p className="flex items-center gap-1 rounded bg-[#e5eeff] px-2 py-1 text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[var(--theme-text-primary)]">
             <Image src={`${IMG}/verified.svg`} alt="" width={14.67} height={14} />
             Destinoway Verified Merchant ID: DW-TRVL-8821
           </p>
@@ -199,19 +199,19 @@ function UpiPanel({ total, upi, setUpi, error }) {
           <li key={t} className="flex flex-col items-center gap-1 rounded-lg bg-[#eff4ff] p-2 text-center">
             <span
               className={`flex size-7 items-center justify-center rounded-full text-[11px] font-bold ${
-                i === 2 ? "bg-[#fd9d25] text-[#673b00]" : "bg-black text-white"
+                i === 2 ? "bg-[#fd9d25] text-[#673b00]" : "bg-black text-[var(--theme-white)]"
               }`}
             >
               {i + 1}
             </span>
-            <span className="text-[11px] leading-[14px] font-semibold tracking-[0.33px] text-[#0b1c30]">{t}</span>
+            <span className="text-[11px] leading-[14px] font-semibold tracking-[0.33px] text-[var(--theme-text-primary)]">{t}</span>
             <span className="max-w-[130px] text-xs leading-[15px] text-[#45464f]">{d}</span>
           </li>
         ))}
       </ol>
 
       <div className="flex flex-col gap-2 rounded-xl bg-[rgba(239,244,255,0.7)] p-4">
-        <label htmlFor="upi-vpa" className="text-sm leading-5 font-bold tracking-[0.14px] text-[#0b1c30]">
+        <label htmlFor="upi-vpa" className="text-sm leading-5 font-bold tracking-[0.14px] text-[var(--theme-text-primary)]">
           Or Pay via Virtual Payment Address (UPI ID)
         </label>
         <div className="flex gap-1">
@@ -227,7 +227,7 @@ function UpiPanel({ total, upi, setUpi, error }) {
             type="button"
             onClick={verify}
             disabled={verifying || !upi.vpa}
-            className="shrink-0 cursor-pointer rounded-lg bg-[#e5eeff] px-4 text-xs leading-4 font-bold tracking-[0.24px] text-[#0b1c30] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
+            className="shrink-0 cursor-pointer rounded-lg bg-[#e5eeff] px-4 text-xs leading-4 font-bold tracking-[0.24px] text-[var(--theme-text-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
           >
             {verifying ? "Checking…" : upi.verified ? "Verified ✓" : "Verify VPA"}
           </button>
@@ -279,7 +279,7 @@ function CardPanel({ method, card, setCard, errors }) {
               className={`${input(errors.number)} pr-24 tracking-[1px]`}
             />
             {brand && (
-              <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-[#e5eeff] px-2 py-0.5 text-[10px] font-bold text-[#05144b]">
+              <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-[#e5eeff] px-2 py-0.5 text-[10px] font-bold text-[var(--theme-text-primary)]">
                 {brand}
               </span>
             )}
@@ -351,7 +351,7 @@ function NetBankingPanel({ bank, setBank, error }) {
             aria-checked={bank === b}
             onClick={() => setBank(b)}
             className={`cursor-pointer rounded-lg px-3 py-3 text-sm font-semibold ring-1 ${
-              bank === b ? "bg-[#e5eeff] text-[#05144b] ring-[#05144b]" : "bg-[rgba(239,244,255,0.7)] text-[#0b1c30] ring-transparent hover:ring-[#05144b]/30"
+              bank === b ? "bg-[#e5eeff] text-[var(--theme-text-primary)] ring-[var(--theme-border)]" : "bg-[rgba(239,244,255,0.7)] text-[var(--theme-text-primary)] ring-transparent hover:ring-[var(--theme-border)]/30"
             }`}
           >
             {b}
@@ -450,7 +450,7 @@ export function MethodTabs({ method, setMethod }) {
             aria-selected={active}
             onClick={() => setMethod(m.key)}
             className={`flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-lg p-3 text-left md:p-4 ${
-              active ? "bg-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]" : "hover:bg-white/60"
+              active ? "bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]" : "hover:bg-[var(--theme-white)]/60"
             }`}
           >
             <span className="flex items-center gap-2">
@@ -460,19 +460,19 @@ export function MethodTabs({ method, setMethod }) {
                 <Image src={`${IMG}/${m.icon}`} alt="" width={m.size[0]} height={m.size[1]} />
               </span>
               <span
-                className={`text-sm leading-5 font-semibold tracking-[0.14px] whitespace-nowrap ${active ? "text-[#0b1c30]" : "text-[#45464f]"}`}
+                className={`text-sm leading-5 font-semibold tracking-[0.14px] whitespace-nowrap ${active ? "text-[var(--theme-text-primary)]" : "text-[#45464f]"}`}
               >
                 {m.label}
               </span>
             </span>
             <span className="hidden md:block">
               {m.badge ? (
-                <span className="rounded bg-[#ba611e] px-1.5 py-0.5 text-[11px] leading-[15px] font-bold tracking-[0.5px] text-white">
+                <span className="rounded bg-[var(--theme-primary)] px-1.5 py-0.5 text-[11px] leading-[15px] font-bold tracking-[0.5px] text-[var(--theme-white)]">
                   {m.badge}
                 </span>
               ) : m.dots ? (
                 <span className="flex">
-                  <span className="size-3.5 rounded-full bg-[#ba611e] opacity-80" />
+                  <span className="size-3.5 rounded-full bg-[var(--theme-primary)] opacity-80" />
                   <span className="-ml-1 size-3.5 rounded-full bg-[#673b00] opacity-80" />
                 </span>
               ) : m.note ? (

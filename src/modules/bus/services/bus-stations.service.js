@@ -3,7 +3,7 @@ import { api } from "@/services/axios";
 export const searchBusStationsApi = async (searchText = "", type = "from", signal) => {
   const searchInput = searchText.trim();
 
-  if (searchInput.length < 2) {
+  if (type !== "popular" && searchInput.length < 2) {
     return [];
   }
 

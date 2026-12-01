@@ -10,7 +10,7 @@ export default function ResultsToolbar({ sort, setSort, total, from, to, fastest
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-[rgba(198,197,209,0.3)] bg-white p-3 drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:p-[17px]">
+    <div className="flex flex-col gap-2 rounded-md border border-[rgba(198,197,209,0.3)] bg-[var(--theme-white)] p-3 drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:p-[17px]">
       <div
         role="group"
         aria-label="Sort buses"
@@ -26,8 +26,8 @@ export default function ResultsToolbar({ sort, setSort, total, from, to, fastest
               onClick={() => onSort(s.key)}
               className={`flex min-w-[96px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-md px-3 py-[9px] leading-4 whitespace-nowrap ${
                 active
-                  ? "border border-[rgba(198,197,209,0.2)] bg-white text-sm font-bold text-[#05144b] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
-                  : "text-xs font-semibold text-[#45464f] hover:text-[#05144b]"
+                  ? "border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] text-sm font-bold text-[var(--theme-text-primary)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
+                  : "text-xs font-semibold text-[#45464f] hover:text-[var(--theme-text-primary)]"
               }`}
             >
               {s.label}
@@ -51,7 +51,7 @@ export default function ResultsToolbar({ sort, setSort, total, from, to, fastest
         <button
           type="button"
           onClick={onOpenFilters}
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#05144b] bg-white px-[13px] py-[7px] text-xs leading-[14px] font-bold text-[#05144b] lg:hidden"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--theme-border)] bg-[var(--theme-white)] px-[13px] py-[7px] text-xs leading-[14px] font-bold text-[var(--theme-text-primary)] lg:hidden"
         >
           <Image src={`${RESULTS_IMG}/f-filter.svg`} alt="" width={12} height={12} />
           Filters{filterCount > 0 ? ` (${filterCount})` : ""}
@@ -60,7 +60,7 @@ export default function ResultsToolbar({ sort, setSort, total, from, to, fastest
 
       <div className="flex flex-col gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-1">
         <div>
-          <h1 className="flex flex-wrap items-baseline gap-x-2 text-[22px] leading-8 font-bold text-[#0b1c30]">
+          <h1 className="flex flex-wrap items-baseline gap-x-2 text-[22px] leading-8 font-bold text-[var(--theme-text-primary)]">
             {total} {total === 1 ? "Bus" : "Buses"} Found
             <span className="text-sm leading-5 font-normal text-[#45464f]">
               from {from} to {to}

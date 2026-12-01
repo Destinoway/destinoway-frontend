@@ -36,7 +36,7 @@ function SeatLayoutPanel({ bus }) {
       {failed ? (
         <div role="alert">
           <p>Couldn’t load the seat layout.</p>
-          <button type="button" className="mt-2 font-bold text-[#ba611e]" onClick={() => {
+          <button type="button" className="mt-2 font-bold text-[var(--theme-text-secondary)]" onClick={() => {
             setFailed(false);
             setAttempt((value) => value + 1);
           }}>Retry</button>
@@ -80,7 +80,7 @@ function CancellationPolicyPanel({ request }) {
           <p>Couldn’t load the cancellation policy.</p>
           <button
             type="button"
-            className="mt-2 font-bold text-[#ba611e]"
+            className="mt-2 font-bold text-[var(--theme-text-secondary)]"
             onClick={() => {
               setResult(null);
               setAttempt((value) => value + 1);
@@ -91,7 +91,7 @@ function CancellationPolicyPanel({ request }) {
         </div>
       ) : (
         <table aria-label="Cancellation policy" className="w-full text-left">
-          <thead className="bg-[#f8f9ff] text-[#0b1c30]">
+          <thead className="bg-[#f8f9ff] text-[var(--theme-text-primary)]">
             <tr>
               <th scope="col" className="px-2 py-2">Cancellation window</th>
               <th scope="col" className="px-2 py-2">Charge</th>
@@ -143,7 +143,7 @@ function AmenitiesPanel({ request }) {
           <p>Couldn’t load amenities.</p>
           <button
             type="button"
-            className="mt-2 font-bold text-[#ba611e]"
+            className="mt-2 font-bold text-[var(--theme-text-secondary)]"
             onClick={() => {
               setResult(null);
               setAttempt((value) => value + 1);
@@ -169,7 +169,7 @@ function StripButton({ icon, iconSize, label, open, onClick }) {
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      className="flex cursor-pointer items-center gap-1 text-xs leading-[14px] font-bold whitespace-nowrap text-[#45464f] hover:text-[#05144b] sm:text-sm"
+      className="flex cursor-pointer items-center gap-1 text-xs leading-[14px] font-bold whitespace-nowrap text-[#45464f] hover:text-[var(--theme-text-primary)] sm:text-sm"
     >
       <Image src={icon} alt="" width={iconSize[0]} height={iconSize[1]} />
       {label}
@@ -185,44 +185,44 @@ export default function BusCard({ bus }) {
   const [showAmenities, setShowAmenities] = useState(false);
 
   return (
-    <article className="overflow-hidden rounded-md border border-[rgba(198,197,209,0.3)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+    <article className="overflow-hidden rounded-md border border-[rgba(198,197,209,0.3)] bg-[var(--theme-white)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
       <div className="grid grid-cols-1 gap-4 px-4 pt-[14px] pb-4 sm:px-6 md:grid-cols-12 md:pb-6">
         <div className="flex flex-col justify-center gap-1.5 md:col-span-4">
-          <h2 className="text-lg leading-[22.5px] font-extrabold text-[#0b1c30]">{bus.operator}</h2>
+          <h2 className="text-lg leading-[22.5px] font-extrabold text-[var(--theme-text-primary)]">{bus.operator}</h2>
           <p className="text-xs leading-4 text-[#45464f]">{bus.coach}</p>
         </div>
 
         <div className="flex items-center justify-between gap-2 md:col-span-5 md:px-2">
           <div className="flex flex-col">
-            <span className="text-lg leading-6 font-extrabold text-[#0b1c30]">{bus.depTime}</span>
-            <span className="max-w-[120px] truncate text-xs leading-4 font-semibold text-[#0b1c30]">{bus.boardingPoint}</span>
+            <span className="text-lg leading-6 font-extrabold text-[var(--theme-text-primary)]">{bus.depTime}</span>
+            <span className="max-w-[120px] truncate text-xs leading-4 font-semibold text-[var(--theme-text-primary)]">{bus.boardingPoint}</span>
             <span className="text-[11px] leading-5 text-[#45464f]">{bus.depDate}</span>
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-center px-2">
             <span className="pb-1 text-[10px] leading-[14px] font-medium text-[#45464f]">{toDuration(bus.duration)}</span>
             <div className="flex w-full items-center gap-1">
-              <span className="size-2.5 shrink-0 rounded-full bg-[#05144b] shadow-[0_0_0_2px_rgba(5,20,75,0.2)]" />
-              <span className="h-0.5 flex-1 bg-gradient-to-r from-[#05144b] via-[#e58a00] to-[#005952]" />
-              <span className="size-2.5 shrink-0 rounded-full bg-[#e58a00]" />
+              <span className="size-2.5 shrink-0 rounded-full bg-[var(--theme-secondary)] shadow-[0_0_0_2px_rgba(5,20,75,0.2)]" />
+              <span className="h-0.5 flex-1 bg-gradient-to-r from-[var(--theme-gradient-start)] via-[var(--theme-primary)] to-[var(--theme-gradient-end)]" />
+              <span className="size-2.5 shrink-0 rounded-full bg-[var(--theme-primary)]" />
             </div>
           </div>
           <div className="flex flex-col items-end text-right">
-            <span className="text-lg leading-6 font-extrabold text-[#0b1c30]">{bus.arrTime}</span>
-            <span className="max-w-[120px] truncate text-xs leading-4 font-semibold text-[#0b1c30]">{bus.dropPoint}</span>
+            <span className="text-lg leading-6 font-extrabold text-[var(--theme-text-primary)]">{bus.arrTime}</span>
+            <span className="max-w-[120px] truncate text-xs leading-4 font-semibold text-[var(--theme-text-primary)]">{bus.dropPoint}</span>
             <span className="text-[11px] leading-5 text-[#45464f]">{bus.arrDate}</span>
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-2.5 md:col-span-3 md:flex-col md:items-end md:justify-center">
           <div className="flex flex-col md:items-end">
-            <span className="text-[22px] leading-7 font-extrabold text-[#05144b]">₹{bus.price}</span>
+            <span className="text-[22px] leading-7 font-extrabold text-[var(--theme-text-primary)]">₹{bus.price}</span>
           </div>
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
-            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-6 py-2.5 text-sm leading-5 font-bold text-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors ${
-              expanded ? "bg-[#05144b] hover:bg-[#0c2fb1]" : "bg-[#e58a00] hover:bg-[#c97c00]"
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-6 py-2.5 text-sm leading-5 font-bold text-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors ${
+              expanded ? "bg-[var(--theme-secondary)] hover:bg-[var(--theme-hover)]" : "bg-[var(--theme-primary)] hover:bg-[var(--theme-hover)]"
             }`}
           >
             {expanded ? "Hide seats" : "Select seats"}
