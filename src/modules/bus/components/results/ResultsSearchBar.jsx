@@ -15,7 +15,7 @@ import { useState } from "react";
 function Field({ label, icon, iconSize, children, className = "" }) {
   return (
     <div
-      className={`flex h-[51px] min-w-0 items-center rounded-lg border border-[#b5b7ba] bg-[#f8fafc] px-[13px] py-[9px] focus-within:border-[#05144b] ${className}`}
+      className={`flex h-[51px] min-w-0 items-center rounded-lg border border-[#b5b7ba] bg-[#f8fafc] px-[13px] py-[9px] focus-within:border-[var(--theme-border)] ${className}`}
     >
       <span className="flex w-7 shrink-0">
         <Image src={icon} alt="" width={iconSize[0]} height={iconSize[1]} />
@@ -69,7 +69,7 @@ export default function ResultsSearchBar({ query }) {
   return (
     <form
       onSubmit={submit}
-      className="relative grid grid-cols-1 gap-2 rounded-md bg-[#d5e0e6] p-2 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)_minmax(0,1fr)_188px] lg:items-center lg:gap-x-6 lg:px-7"
+      className="relative grid grid-cols-1 gap-2 rounded-md bg-[var(--theme-search-bar-background)] p-2 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)_minmax(0,1fr)_188px] lg:items-center lg:gap-x-6 lg:px-7"
     >
       <Field label="From City" icon={`${RESULTS_IMG}/sb-search.svg`} iconSize={[16.67, 16.67]} className="border-[#969696]">
         <Select
@@ -95,7 +95,7 @@ export default function ResultsSearchBar({ query }) {
           setTo(from);
         }}
         aria-label="Swap origin and destination"
-        className="z-10 mx-auto -my-4 flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:my-0"
+        className="z-10 mx-auto -my-4 flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:my-0"
       >
         <Image src={`${RESULTS_IMG}/sb-swap.svg`} alt="" width={15.15} height={12.15} className="max-md:rotate-90" />
       </button>
@@ -120,7 +120,7 @@ export default function ResultsSearchBar({ query }) {
       <Field label="Journey Date" icon={`${RESULTS_IMG}/sb-calendar.svg`} iconSize={[16.69, 18.52]} className="md:col-span-2 lg:col-span-1">
         <span className="text-base leading-5 font-bold whitespace-nowrap text-black">
           {selected.format("DD")} <span className="text-[#5a6588]">{selected.format("MMM YYYY")}</span>{" "}
-          <span className="text-[#ba611e]">{selected.format("dddd")}</span>
+          <span className="text-[var(--theme-text-secondary)]">{selected.format("dddd")}</span>
         </span>
         <DatePicker
           aria-label="Journey date"
@@ -135,7 +135,7 @@ export default function ResultsSearchBar({ query }) {
 
       <button
         type="submit"
-        className="flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-[58px] bg-[#e08b00] py-[13px] text-xl leading-7 text-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors hover:bg-[#c97c00] md:col-span-1 lg:col-span-1"
+        className="flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-[58px] bg-[var(--theme-search-bar-button-background)] py-[13px] text-xl leading-7 text-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--theme-hover)] md:col-span-1 lg:col-span-1"
       >
         Search
       </button>

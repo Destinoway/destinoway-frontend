@@ -25,15 +25,15 @@ const SERVICE_TABS = [
 function ServiceTab({ tab }) {
   const box = `flex size-14 items-center justify-center rounded-xl p-3 md:size-[90px] md:rounded-[10px] md:p-5 ${
     tab.active
-      ? "bg-[#ba611e] shadow-[0_4px_3px_#d1d5dc] md:shadow-[2px_5px_7.8px_rgba(0,0,0,0.2)]"
-      : "bg-white shadow-[0_4px_3px_#d1d5dc] md:shadow-[4px_4px_20px_rgba(0,0,0,0.08)]"
+      ? "bg-[var(--theme-primary)] shadow-[0_4px_3px_#d1d5dc] md:shadow-[2px_5px_7.8px_rgba(0,0,0,0.2)]"
+      : "bg-[var(--theme-white)] shadow-[0_4px_3px_#d1d5dc] md:shadow-[4px_4px_20px_rgba(0,0,0,0.08)]"
   }`;
   const inner = (
     <>
       <span className={box}>
         <Image src={tab.icon} alt="" width={tab.size[0]} height={tab.size[1]} className="h-auto max-h-full w-auto max-w-full" />
       </span>
-      <span className="pt-2 text-[11px] leading-[17px] font-semibold text-[#05144b] md:hidden">{tab.label}</span>
+      <span className="pt-2 text-[11px] leading-[17px] font-semibold text-[var(--theme-text-primary)] md:hidden">{tab.label}</span>
     </>
   );
   const wrap = "flex flex-col items-center";
@@ -81,7 +81,7 @@ function CityField({ label, icon, iconSize, value, onChange, placeholder, type }
         {label}
       </label>
       <div
-        className="flex h-[65px] min-w-0 items-center gap-3 rounded border-[0.667px] border-[#d1d5dc] bg-white px-4 focus-within:border-[#ba611e] md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]"
+        className="flex h-[65px] min-w-0 items-center gap-3 rounded border-[0.667px] border-[#d1d5dc] bg-[var(--theme-white)] px-4 focus-within:border-[var(--theme-primary)] md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]"
       >
         <Image src={icon} alt="" width={iconSize[0]} height={iconSize[1]} className="shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -152,11 +152,11 @@ export default function BusHero() {
 
   const pill = (active) =>
     `flex h-5 w-[78px] items-center justify-center rounded-md text-[10px] leading-4 font-semibold transition-colors ${
-      active ? "bg-[#ba611e] text-white" : "border border-[#e2e8f0] text-[#acacac] hover:text-[#5a6588]"
+      active ? "bg-[var(--theme-primary)] text-[var(--theme-white)]" : "border border-[#e2e8f0] text-[#acacac] hover:text-[#5a6588]"
     }`;
 
   return (
-    <section id="bus-search" className="relative w-full scroll-mt-4 bg-white">
+    <section id="bus-search" className="relative w-full scroll-mt-4 bg-[var(--theme-white)]">
       <div className="absolute inset-0 overflow-hidden bg-[#d9d9d9] md:relative md:inset-auto md:h-[280px] lg:h-[339px]">
         <Image
           src={`${IMG}/hero-banner.png`}
@@ -169,7 +169,7 @@ export default function BusHero() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1232px] px-2.5 pt-[87px] pb-9 sm:px-4 md:-mt-20 md:pt-0 md:pb-0 lg:-mt-[92px]">
-        <div className="relative rounded-2xl border-[0.667px] border-[#e5e7eb] bg-[#f8f8f8] px-4 pt-[58px] pb-6 shadow-[0_20px_25px_rgba(0,0,0,0.1),0_8px_10px_rgba(0,0,0,0.1)] md:rounded-xl md:border-0 md:bg-white md:px-6 md:pt-[52px] md:pb-3 md:shadow-none md:drop-shadow-[0_8px_15px_rgba(0,0,0,0.08)]">
+        <div className="relative rounded-2xl border-[0.667px] border-[#e5e7eb] bg-[var(--theme-search-bar-background)] px-4 pt-[58px] pb-6 shadow-[0_20px_25px_rgba(0,0,0,0.1),0_8px_10px_rgba(0,0,0,0.1)] md:rounded-xl md:border-0 md:px-6 md:pt-[52px] md:pb-3 md:shadow-none md:drop-shadow-[0_8px_15px_rgba(0,0,0,0.08)]">
           <div className="absolute -top-12 left-1/2 flex -translate-x-1/2 items-start gap-3 md:gap-[50px]">
             {SERVICE_TABS.map((tab) => (
               <ServiceTab key={tab.key} tab={tab} />
@@ -192,8 +192,8 @@ export default function BusHero() {
                   onClick={() => setTripMode(mode.key)}
                   className={`flex cursor-pointer items-center gap-1.5 tracking-[0.6px] whitespace-nowrap uppercase ${
                     active
-                      ? "border-b-2 border-[#ba611e] pb-1.5 text-xs leading-4 font-bold text-[#ba611e] md:text-sm"
-                      : "pb-1 text-[10px] leading-4 font-semibold text-[#5a6588] hover:text-[#05144b] md:text-xs"
+                      ? "border-b-2 border-[var(--theme-primary)] pb-1.5 text-xs leading-4 font-bold text-[var(--theme-text-secondary)] md:text-sm"
+                      : "pb-1 text-[10px] leading-4 font-semibold text-[#5a6588] hover:text-[var(--theme-text-primary)] md:text-xs"
                   }`}
                 >
                   <Image src={mode.icon} alt="" width={mode.iconSize[0]} height={mode.iconSize[1]} />
@@ -223,7 +223,7 @@ export default function BusHero() {
               type="button"
               onClick={swap}
               aria-label="Swap origin and destination"
-              className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 lg:my-0"
+              className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 lg:my-0"
             >
               <Image src={`${IMG}/swap.svg`} alt="" width={15.15} height={12.15} className="rotate-90 lg:rotate-0" />
             </button>
@@ -240,7 +240,7 @@ export default function BusHero() {
 
             <div className="flex flex-col gap-2 md:gap-0">
               <span className={mobileFieldLabel}>Journey Date</span>
-              <div className="flex h-[65px] items-center gap-3 rounded-md border-[0.667px] border-[#d9d9d9] bg-white px-4 md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]">
+              <div className="flex h-[65px] items-center gap-3 rounded-md border-[0.667px] border-[#d9d9d9] bg-[var(--theme-white)] px-4 md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]">
                 <div className="relative flex min-w-0 flex-1 items-center gap-3 max-md:gap-5">
                   <Image src={`${IMG}/field-calendar.svg`} alt="" width={16.69} height={18.52} className="shrink-0" />
                   <div className="flex min-w-0 flex-col gap-px">
@@ -248,13 +248,13 @@ export default function BusHero() {
                       Journey Date
                     </span>
                     <span className="flex items-baseline gap-1 whitespace-nowrap">
-                      <span className="font-jost text-[22px] leading-none font-semibold text-[#05144b]">
+                      <span className="font-jost text-[22px] leading-none font-semibold text-[var(--theme-text-primary)]">
                         {selected.format("DD")}
                       </span>
                       <span className="text-xs leading-4 font-semibold text-[#5a6588]">
                         {selected.format("MMM YYYY")}
                       </span>
-                      <span className="text-[11px] leading-4 font-medium text-[#ba611e]">
+                      <span className="text-[11px] leading-4 font-medium text-[var(--theme-text-secondary)]">
                         {selected.format("ddd")}
                       </span>
                     </span>
@@ -288,7 +288,7 @@ export default function BusHero() {
             <button
               type="button"
               onClick={handleSearch}
-              className="mx-auto mt-1 flex h-[52px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ba611e] px-6 py-3 text-[18px] leading-6 font-bold text-white shadow-[0_10px_15px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)] transition-colors hover:bg-[#a35419] max-[777px]:text-[17px] max-[777px]:tracking-wide md:mt-0 md:h-[60px] md:max-w-none md:shadow-[0_10px_15px_-3px_rgba(186,97,30,0.3),0_4px_6px_-4px_rgba(186,97,30,0.3)] lg:w-[190px] lg:justify-self-end"
+              className="mx-auto mt-1 flex h-[52px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--theme-search-bar-button-background)] px-6 py-3 text-[18px] leading-6 font-bold text-[var(--theme-white)] shadow-[0_10px_15px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--theme-hover)] max-[777px]:text-[17px] max-[777px]:tracking-wide md:mt-0 md:h-[60px] md:max-w-none md:shadow-[0_10px_15px_-3px_color-mix(in_srgb,var(--theme-search-bar-button-background)_30%,transparent),0_4px_6px_-4px_color-mix(in_srgb,var(--theme-search-bar-button-background)_30%,transparent)] lg:w-[190px] lg:justify-self-end"
             >
               Search
               <Image src={`${IMG}/search-arrow.svg`} alt="" width={13.5} height={13.5} className="max-md:size-4" />
@@ -297,13 +297,13 @@ export default function BusHero() {
 
           {recentSearches.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-3 md:mt-0">
-              <span className="text-xs font-bold text-[#05144b]">Recent searches</span>
+              <span className="text-xs font-bold text-[var(--theme-text-primary)]">Recent searches</span>
               {recentSearches.map((route) => (
                 <button
                   key={JSON.stringify([route.from, route.to])}
                   type="button"
                   onClick={() => setRoute(route)}
-                  className="cursor-pointer rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-xs font-medium text-[#1e293b] hover:bg-[#ffedd5]"
+                  className="cursor-pointer rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-xs font-medium text-[var(--theme-text-primary)] hover:bg-[#ffedd5]"
                 >
                   {route.from} &rarr; {route.to}
                 </button>
@@ -311,14 +311,14 @@ export default function BusHero() {
             </div>
           )}
           <div className="hidden flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-[17px] pb-1 md:flex">
-            <span className="text-xs leading-4 font-bold tracking-[0.6px] text-[#05144b] uppercase">Popular Routes:</span>
+            <span className="text-xs leading-4 font-bold tracking-[0.6px] text-[var(--theme-text-primary)] uppercase">Popular Routes:</span>
             {POPULAR_ROUTES.map((route, i) => (
               <span key={`${route.from}-${route.to}`} className="flex items-center gap-2">
                 {i > 0 && <span className="text-xs text-[#cbd5e1]">•</span>}
                 <button
                   type="button"
                   onClick={() => setRoute(route)}
-                  className="cursor-pointer rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-xs leading-4 font-medium text-[#1e293b] transition-colors hover:bg-[#ffedd5]"
+                  className="cursor-pointer rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-xs leading-4 font-medium text-[var(--theme-text-primary)] transition-colors hover:bg-[#ffedd5]"
                 >
                   {route.from} ⇄ {route.to}
                 </button>

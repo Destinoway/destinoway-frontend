@@ -24,10 +24,10 @@ export default function DateStrip({ query }) {
   const days = Array.from({ length: WINDOW }, (_, i) => start.add(i, "day"));
   const canGoBack = start.isAfter(today, "day");
 
-  const arrow = "flex w-[30px] shrink-0 cursor-pointer items-center justify-center bg-white py-3 disabled:cursor-not-allowed disabled:opacity-30";
+  const arrow = "flex w-[30px] shrink-0 cursor-pointer items-center justify-center bg-[var(--theme-white)] py-3 disabled:cursor-not-allowed disabled:opacity-30";
 
   return (
-    <nav aria-label="Travel date" className="flex overflow-hidden rounded-md border border-[rgba(198,197,209,0.2)] bg-white">
+    <nav aria-label="Travel date" className="flex overflow-hidden rounded-md border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)]">
       <button
         type="button"
         aria-label="Previous dates"
@@ -51,7 +51,7 @@ export default function DateStrip({ query }) {
                 aria-current={active ? "date" : undefined}
                 className={`block px-4 pt-3 text-center text-[13px] leading-5 whitespace-nowrap ${
                   active
-                    ? "border-b-2 border-[#05144b] bg-[#e5eeff] pb-[10px] font-bold text-[#05144b]"
+                    ? "border-b-2 border-[var(--theme-border)] bg-[#e5eeff] pb-[10px] font-bold text-[var(--theme-text-primary)]"
                     : "pb-3 font-semibold text-[#45464f] hover:bg-[#f8f9ff]"
                 }`}
               >

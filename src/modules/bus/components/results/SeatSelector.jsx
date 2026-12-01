@@ -11,10 +11,10 @@ import { useState } from "react";
 // Sleeper berth colours per state (Figma "Bus Sleeper Container").
 const BERTH_STYLES = {
   available: { box: "border-[#777] bg-transparent", pillow: "bg-[#c4c9cd] border-white/50", text: "text-[#777]" },
-  availableMale: { box: "border-[#1088d7] bg-white", pillow: "bg-[#bae6fd] border-[#7dd3fc]", text: "text-[#1088d7]" },
-  availableFemale: { box: "border-[#f472b6] bg-white", pillow: "bg-[rgba(249,168,212,0.8)] border-[rgba(244,114,182,0.5)]", text: "text-[#be185d]" },
+  availableMale: { box: "border-[#1088d7] bg-[var(--theme-white)]", pillow: "bg-[#bae6fd] border-[#7dd3fc]", text: "text-[#1088d7]" },
+  availableFemale: { box: "border-[#f472b6] bg-[var(--theme-white)]", pillow: "bg-[rgba(249,168,212,0.8)] border-[rgba(244,114,182,0.5)]", text: "text-[#be185d]" },
   unavailable: { box: "border-[#cbd5e1] bg-[#e2e8f0]", pillow: "bg-[#cbd5e1] border-white", text: "text-[#64748b]" },
-  selected: { box: "border-white bg-[#fbbf24]", pillow: "bg-[#e38d0f] border-[#b45309]", text: "text-white" },
+  selected: { box: "border-white bg-[#fbbf24]", pillow: "bg-[#e38d0f] border-[#b45309]", text: "text-[var(--theme-white)]" },
 };
 
 function Berth({ seat, selected, onToggle, price }) {
@@ -30,7 +30,7 @@ function Berth({ seat, selected, onToggle, price }) {
       title={booked ? `${seat.id} · Unavailable` : `${seat.id} · ₹${price}`}
       onClick={() => onToggle(seat)}
       className={`flex h-[30px] w-12 shrink-0 items-center justify-center rounded-md ${
-        booked ? "cursor-not-allowed opacity-50" : "cursor-pointer focus-visible:ring-2 focus-visible:ring-[#05144b]/50"
+        booked ? "cursor-not-allowed opacity-50" : "cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--theme-border)]/50"
       }`}
     >
       <span
@@ -68,7 +68,7 @@ function Seat({ seat, selected, onToggle, price }) {
       title={booked ? `${seat.id} · Unavailable` : `${seat.id} · ₹${price}`}
       onClick={() => onToggle(seat)}
       className={`flex size-[30.6px] items-center justify-center rounded-md transition-transform ${
-        booked ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:scale-110 focus-visible:ring-2 focus-visible:ring-[#05144b]/50"
+        booked ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:scale-110 focus-visible:ring-2 focus-visible:ring-[var(--theme-border)]/50"
       }`}
     >
       <Image src={icon} alt="" width={25.5} height={22.1} />
@@ -120,12 +120,12 @@ function PointsPanel({ bus, pickup, drop, setPickup, setDrop }) {
 
   const tabCls = (active) =>
     `flex-1 cursor-pointer py-3 text-[10px] font-bold tracking-[0.25px] uppercase ${
-      active ? "border-b-2 border-[#05144b] bg-white text-[#05144b]" : "text-[#45464f]"
+      active ? "border-b-2 border-[var(--theme-border)] bg-[var(--theme-white)] text-[var(--theme-text-primary)]" : "text-[#45464f]"
     }`;
 
   return (
-    <div className="flex w-full flex-col overflow-hidden rounded-xl border border-[rgba(198,197,209,0.2)] bg-white">
-      <div role="tablist" className="flex border-b border-[rgba(198,197,209,0.2)] bg-[#d5e0e6]">
+    <div className="flex w-full flex-col overflow-hidden rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)]">
+      <div role="tablist" className="flex border-b border-[rgba(198,197,209,0.2)] bg-[var(--theme-website-background)]">
         <button type="button" role="tab" aria-selected={tab === "pickup"} onClick={() => setTab("pickup")} className={tabCls(tab === "pickup")}>
           Select Pickup Point
         </button>
@@ -141,7 +141,7 @@ function PointsPanel({ bus, pickup, drop, setPickup, setDrop }) {
             onChange={(e) => setQ(e.target.value)}
             placeholder={tab === "pickup" ? "Search" : "Search dropping point..."}
             aria-label={tab === "pickup" ? "Search pickup points" : "Search drop points"}
-            className="w-full rounded-lg border border-[rgba(198,197,209,0.3)] bg-[#f8f9ff] py-[11px] pr-3 pl-[37px] text-[13px] text-[#0b1c30] outline-none placeholder:text-[rgba(69,70,79,0.6)] focus:border-[#05144b]"
+            className="w-full rounded-lg border border-[rgba(198,197,209,0.3)] bg-[#f8f9ff] py-[11px] pr-3 pl-[37px] text-[13px] text-[var(--theme-text-primary)] outline-none placeholder:text-[rgba(69,70,79,0.6)] focus:border-[var(--theme-border)]"
           />
         </div>
         <ul role="radiogroup" className="mt-3 flex max-h-[288px] flex-col gap-2 overflow-y-auto pr-1">
@@ -160,18 +160,18 @@ function PointsPanel({ bus, pickup, drop, setPickup, setDrop }) {
                 >
                   <span className="flex gap-3">
                     <span className="flex w-[41px] shrink-0 flex-col">
-                      <span className="text-[15px] font-extrabold text-[#0b1c30]">{p.time}</span>
+                      <span className="text-[15px] font-extrabold text-[var(--theme-text-primary)]">{p.time}</span>
                       <span className="text-[11px] text-[#45464f]">{p.day}</span>
                     </span>
                     <span className="flex flex-col">
-                      <span className="text-sm font-bold text-[#0b1c30]">{p.name}</span>
+                      <span className="text-sm font-bold text-[var(--theme-text-primary)]">{p.name}</span>
                       <span className="text-[11px] leading-4 text-[#45464f]">{p.address}</span>
                     </span>
                   </span>
                   <span
                     aria-hidden
                     className={`mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border ${
-                      active ? "border-transparent bg-[#05144b]" : "border-[#6b7280] bg-white"
+                      active ? "border-transparent bg-[var(--theme-secondary)]" : "border-[#6b7280] bg-[var(--theme-white)]"
                     }`}
                   >
                     {active && <Image src={`${RESULTS_IMG}/x-image.svg`} alt="" width={16} height={16} />}
@@ -256,9 +256,9 @@ export default function SeatSelector({ bus }) {
     <div className="border-t border-[rgba(198,197,209,0.3)] bg-[#eff4ff] p-4 sm:px-6 sm:pt-[25px] sm:pb-6">
       <div className="flex flex-col gap-3 pb-1 xl:flex-row xl:items-start xl:justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-bold whitespace-nowrap text-[#05144b] sm:text-lg">Seat Selection</h3>
+          <h3 className="text-base font-bold whitespace-nowrap text-[var(--theme-text-primary)] sm:text-lg">Seat Selection</h3>
           {deckKeys.length > 1 && (
-            <div role="tablist" aria-label="Deck" className="flex rounded-lg border border-[rgba(198,197,209,0.2)] bg-white p-[5px]">
+            <div role="tablist" aria-label="Deck" className="flex rounded-lg border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[5px]">
               {deckKeys.map((k) => (
                 <button
                   key={k}
@@ -267,7 +267,7 @@ export default function SeatSelector({ bus }) {
                   aria-selected={deck === k}
                   onClick={() => setDeck(k)}
                   className={`cursor-pointer rounded-md px-2.5 py-1 text-[10px] font-bold whitespace-nowrap capitalize sm:px-3 ${
-                    deck === k ? "bg-[#05144b] text-white" : "text-[#0b1c30]"
+                    deck === k ? "bg-[var(--theme-secondary)] text-[var(--theme-white)]" : "text-[var(--theme-text-primary)]"
                   }`}
                 >
                   {k} Deck ({availableCount[k]})
@@ -278,7 +278,7 @@ export default function SeatSelector({ bus }) {
         </div>
         <ul className="grid max-w-[482px] grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4" aria-label="Seat legend">
           {legend.map((l) => (
-            <li key={l.label} className="flex items-center gap-1.5 text-[10px] font-bold text-[#0b1c30]">
+            <li key={l.label} className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--theme-text-primary)]">
               {hasBerths ? (
                 <BerthSwatch state={l.state} />
               ) : (
@@ -293,20 +293,20 @@ export default function SeatSelector({ bus }) {
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_345px]">
         <div className="flex min-w-0 flex-col gap-4">
           <CoachMap seats={bus.decks[deck]} selected={selected} onToggle={toggleSeat} />
-          <div className="flex flex-col gap-1.5 rounded-xl border border-[rgba(198,197,209,0.2)] bg-white p-[15px] lg:max-w-[514px]">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-[rgba(198,197,209,0.2)] bg-[var(--theme-white)] p-[15px] lg:max-w-[514px]">
             <p className="text-lg font-medium text-[#45464f] sm:text-xl">
               Selected Seat:{" "}
-              <span className="font-bold text-[#05144b]">{selectedSeats.length ? selectedSeats.map((seat) => seat.id).join(", ") : "None"}</span>
+              <span className="font-bold text-[var(--theme-text-primary)]">{selectedSeats.length ? selectedSeats.map((seat) => seat.id).join(", ") : "None"}</span>
             </p>
             <p className="flex items-center gap-1.5 font-bold">
-              <span className="text-base text-[#0b1c30]">Bus Fare:</span>
-              <span className="text-xl text-[#ba611e]">₹{fare}</span>
+              <span className="text-base text-[var(--theme-text-primary)]">Bus Fare:</span>
+              <span className="text-xl text-[var(--theme-text-secondary)]">₹{fare}</span>
             </p>
             <button
               type="button"
               onClick={proceed}
               disabled={!canProceed}
-              className="self-start rounded-lg bg-[#e08b00] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+              className="self-start rounded-lg bg-[var(--theme-primary)] px-4 py-2 text-sm font-bold text-[var(--theme-white)] disabled:opacity-50"
             >
               Proceed to Passenger Info
             </button>

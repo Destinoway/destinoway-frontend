@@ -7,7 +7,7 @@ const TITLES = ["Mr.", "Ms.", "Mrs.", "Master", "Miss"];
 const GENDERS = ["Male", "Female", "Other"];
 
 const inputCls = (err) =>
-  `h-9 w-full rounded-lg border bg-white px-4 text-sm text-[#0b1c30] outline-none placeholder:text-[#999] focus:border-[#05144b] ${
+  `h-9 w-full rounded-lg border bg-[var(--theme-white)] px-4 text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999] focus:border-[var(--theme-border)] ${
     err ? "border-[#dc2626]" : "border-transparent"
   }`;
 
@@ -36,12 +36,12 @@ function PassengerCard({ index, seat, value, errors, onChange }) {
       </legend>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex size-6 items-center justify-center rounded-full bg-black text-[11px] font-bold text-white">
+          <span className="flex size-6 items-center justify-center rounded-full bg-black text-[11px] font-bold text-[var(--theme-white)]">
             {index + 1}
           </span>
-          <span className="text-base leading-[22px] font-semibold text-[#0b1c30]">Passenger {index + 1}</span>
+          <span className="text-base leading-[22px] font-semibold text-[var(--theme-text-primary)]">Passenger {index + 1}</span>
         </div>
-        <span className="rounded bg-[#d3e4fe] px-2 py-0.5 text-xs leading-[14px] font-semibold tracking-[0.33px] text-[#0b1c30]">
+        <span className="rounded bg-[#d3e4fe] px-2 py-0.5 text-xs leading-[14px] font-semibold tracking-[0.33px] text-[var(--theme-text-primary)]">
           Seat: {seat.id}
           {restriction && <span className="ml-1 font-normal text-[#45464f]">({restriction} only)</span>}
         </span>
@@ -99,7 +99,7 @@ function PassengerCard({ index, seat, value, errors, onChange }) {
           return (
             <label
               key={g}
-              className={`flex items-center gap-1.5 text-sm text-[#0b1c30] ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
+              className={`flex items-center gap-1.5 text-sm text-[var(--theme-text-primary)] ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
             >
               <input
                 type="radio"
@@ -107,7 +107,7 @@ function PassengerCard({ index, seat, value, errors, onChange }) {
                 checked={value.gender === g}
                 disabled={disabled}
                 onChange={() => set({ gender: g })}
-                className="size-[13px] accent-[#05144b]"
+                className="size-[13px] accent-[var(--theme-secondary)]"
               />
               {g}
             </label>
@@ -123,11 +123,11 @@ export default function TravelerDetails({ seats, passengers, setPassengers, erro
   return (
     <section
       id="traveler-details"
-      className="scroll-mt-6 rounded-xl bg-white p-4 shadow-[1px_1px_10px_rgba(0,0,0,0.2)] sm:p-6"
+      className="scroll-mt-6 rounded-xl bg-[var(--theme-white)] p-4 shadow-[1px_1px_10px_rgba(0,0,0,0.2)] sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-xl leading-6 font-bold text-[#05144b] sm:text-2xl">Traveler Details</h2>
+          <h2 className="text-xl leading-6 font-bold text-[var(--theme-text-primary)] sm:text-2xl">Traveler Details</h2>
           <p className="text-xs leading-4 text-[#45464f]">
             Please ensure passenger names match valid government-issued photo ID cards.
           </p>

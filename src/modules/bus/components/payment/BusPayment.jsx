@@ -84,7 +84,7 @@ export default function BusPayment({ params }) {
   const selection = saved?.selection;
   if (!selection || (!saved.itinerary?.bookingId && !Object.values(saved.itineraries ?? {}).some((seat) => seat.bookingId))) {
     return (
-      <div className="mx-auto max-w-lg p-8 text-[#05144b]">
+      <div className="mx-auto max-w-lg p-8 text-[var(--theme-text-primary)]">
         <h1 className="text-xl font-bold">Booking details needed</h1>
         <Link className="underline" href={selection ? bookingHref : busSearchHref(params)}>
           {selection ? "Back to Traveler Details" : "Back to Bus Results"}
@@ -97,14 +97,14 @@ export default function BusPayment({ params }) {
   if (showResult) {
     const confirmed = result.state === "confirmed";
     return (
-      <main className="min-h-[65vh] bg-[#f5f8fc] px-4 py-8 sm:py-12">
-        <section className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#E5EEF7] bg-white shadow-[0_10px_35px_rgba(5,20,75,0.08)]">
-          <header role="status" className={`bg-linear-to-r px-5 py-9 text-center text-white sm:py-12 ${confirmed ? "from-[#0f766e] via-[#168679] to-[#217f76]" : "from-[#05144b] to-[#0c2fb1]"}`}>
+      <main className="min-h-[65vh] bg-[var(--theme-website-background)] px-4 py-8 sm:py-12">
+        <section className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#E5EEF7] bg-[var(--theme-white)] shadow-[0_10px_35px_rgba(5,20,75,0.08)]">
+          <header role="status" className={`bg-linear-to-r px-5 py-9 text-center text-[var(--theme-white)] sm:py-12 ${confirmed ? "from-[#0f766e] via-[#168679] to-[#217f76]" : "from-[var(--theme-gradient-start)] to-[var(--theme-hover)]"}`}>
             {confirmed ? <CheckCircleFilled className="text-5xl" /> : <InfoCircleFilled className="text-5xl" />}
-            <h1 className="mx-auto mt-4 max-w-xl text-2xl font-bold text-white sm:text-4xl">{bookingStatusText(result)}</h1>
+            <h1 className="mx-auto mt-4 max-w-xl text-2xl font-bold text-[var(--theme-white)] sm:text-4xl">{bookingStatusText(result)}</h1>
           </header>
           <div className="p-5 sm:p-6">
-            <dl className="grid grid-cols-2 gap-4 rounded-xl border border-[#E5EEF7] bg-[#FAFCFF] p-4 text-[#05144b] sm:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-4 rounded-xl border border-[#E5EEF7] bg-[#FAFCFF] p-4 text-[var(--theme-text-primary)] sm:grid-cols-3">
               <div className="col-span-2 sm:col-span-1">
                 <dt className="text-xs text-gray-500">Route</dt>
                 <dd className="mt-1 font-semibold">{params.from?.split(",")[0]} &rarr; {params.to?.split(",")[0]}</dd>
@@ -119,10 +119,10 @@ export default function BusPayment({ params }) {
               </div>
             </dl>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/profile?tab=BookingHistory&type=bus" className="buttion-background-color rounded-lg px-5 py-2.5 text-sm font-semibold text-white!">
+              <Link href="/profile?tab=BookingHistory&type=bus" className="buttion-background-color rounded-lg px-5 py-2.5 text-sm font-semibold text-[var(--theme-white)]!">
                 View booking history
               </Link>
-              <Link href="/" className="rounded-lg border border-[#E5EEF7] px-5 py-2.5 text-sm font-semibold text-[#05144b] hover:bg-[#FAFCFF]">
+              <Link href="/" className="rounded-lg border border-[#E5EEF7] px-5 py-2.5 text-sm font-semibold text-[var(--theme-text-primary)] hover:bg-[#FAFCFF]">
                 Go home
               </Link>
             </div>
@@ -213,17 +213,17 @@ export default function BusPayment({ params }) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f5f8fc] px-4 pb-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-linear-to-r from-[#05144b] to-[#0c2fb1]" />
+    <div className="relative min-h-screen bg-[var(--theme-website-background)] px-4 pb-16">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-linear-to-r from-[var(--theme-gradient-start)] to-[var(--theme-hover)]" />
       <div className="relative mx-auto max-w-[1251px]">
-        <Link href={bookingHref} className="inline-block py-7 text-sm font-semibold text-white hover:underline">
+        <Link href={bookingHref} className="inline-block py-7 text-sm font-semibold text-[var(--theme-white)] hover:underline">
           <span aria-hidden>&larr;</span> Back to Traveler Details
         </Link>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_401px]">
           <div className="flex min-w-0 flex-col gap-6">
             <TripSummary bus={bus} seats={seats} pickup={pickup} drop={drop} date={params} />
             {isOwner && lead && (
-              <section aria-label="Traveler details" className="flex min-h-[72px] flex-wrap items-center justify-between gap-4 rounded-xl bg-white p-4 text-[#0b1c30] shadow-sm">
+              <section aria-label="Traveler details" className="flex min-h-[72px] flex-wrap items-center justify-between gap-4 rounded-xl bg-[var(--theme-white)] p-4 text-[var(--theme-text-primary)] shadow-sm">
                 <div className="flex items-center gap-4">
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#dce9ff]">
                     <Image src={`${IMG}/passenger.svg`} alt="" width={18.33} height={18.33} />
@@ -236,7 +236,7 @@ export default function BusPayment({ params }) {
                       )}
                     </p>
                     <p className="text-xs text-[#727272]">
-                      Primary passenger &middot; Seats <span className="font-semibold text-[#ba611e]">{seats.map((seat) => seat.id).join(", ")}</span>
+                      Primary passenger &middot; Seats <span className="font-semibold text-[var(--theme-text-secondary)]">{seats.map((seat) => seat.id).join(", ")}</span>
                     </p>
                   </div>
                 </div>
@@ -246,8 +246,8 @@ export default function BusPayment({ params }) {
                 </div>
               </section>
             )}
-            <section aria-labelledby="bus-make-payment" className="overflow-hidden rounded-xl bg-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]">
-              <h1 id="bus-make-payment" className="flex items-center gap-3.5 bg-[#eff4ff] p-4 text-lg leading-6 font-semibold text-[#0b1c30]">
+            <section aria-labelledby="bus-make-payment" className="overflow-hidden rounded-xl bg-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]">
+              <h1 id="bus-make-payment" className="flex items-center gap-3.5 bg-[#eff4ff] p-4 text-lg leading-6 font-semibold text-[var(--theme-text-primary)]">
                 <Image src={`${IMG}/wallet-header.svg`} alt="" width={19} height={18} />
                 {canPay ? "Make Payment" : "Payment status"}
               </h1>
@@ -267,19 +267,19 @@ export default function BusPayment({ params }) {
                     </p>
                   )}
                   {canPay && (
-                    <div className="rounded-xl bg-[#f5f8fc] p-4">
-                      <p className="font-semibold text-[#0b1c30]">Pay securely with Razorpay</p>
+                    <div className="rounded-xl bg-[var(--theme-website-background)] p-4">
+                      <p className="font-semibold text-[var(--theme-text-primary)]">Pay securely with Razorpay</p>
                       <p className="mt-1 text-sm text-[#45464f]">Choose your payment method in Razorpay Checkout.</p>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p className="text-xs text-[#45464f]">Total Payable Amount</p>
-                          <p className="text-xl font-bold text-[#0b1c30]">{total}</p>
+                          <p className="text-xl font-bold text-[var(--theme-text-primary)]">{total}</p>
                         </div>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => runPayment(singlePayment.seatKey, singlePayment.itinerary, true)}
-                          className="flex items-center justify-center gap-2 rounded-xl bg-[#e08b00] px-8 py-4 text-sm font-bold text-white shadow-sm disabled:opacity-50"
+                          className="flex items-center justify-center gap-2 rounded-xl bg-[var(--theme-primary)] px-8 py-4 text-sm font-bold text-[var(--theme-white)] shadow-sm disabled:opacity-50"
                         >
                           <Image src={`${IMG}/lock.svg`} alt="" width={13.33} height={17.5} />
                           {busy ? "Processing..." : "Make Payment"}
@@ -291,7 +291,7 @@ export default function BusPayment({ params }) {
                     {payments.map(({ seatKey, label, itinerary }) => (
                       <li key={seatKey ?? label} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div>
-                          <p className="font-semibold text-[#05144b]">{label}</p>
+                          <p className="font-semibold text-[var(--theme-text-primary)]">{label}</p>
                           {["confirmed", "checking"].includes(itinerary?.state) && <p role="status">{bookingStatusText(itinerary)}</p>}
                           {!itinerary?.bookingId && (
                             <p className="text-red-700">
@@ -307,7 +307,7 @@ export default function BusPayment({ params }) {
                             type="button"
                             disabled={busy}
                             onClick={() => runPayment(seatKey, itinerary, false)}
-                            className="font-semibold text-[#05144b] underline disabled:opacity-50"
+                            className="font-semibold text-[var(--theme-text-primary)] underline disabled:opacity-50"
                           >
                             Check status
                           </button>
@@ -322,9 +322,9 @@ export default function BusPayment({ params }) {
             </section>
           </div>
           {isOwner && (
-            <aside className="rounded-xl bg-white p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
+            <aside className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="bus-price-details" className="text-xl font-bold text-[#0b1c30]">Price Details</h2>
+                <h2 id="bus-price-details" className="text-xl font-bold text-[var(--theme-text-primary)]">Price Details</h2>
                 <span className="rounded-full bg-[#eff4ff] px-2 py-1 text-[11px] text-[#45464f]">
                   {seats.length} {seats.length === 1 ? "Passenger" : "Passengers"}
                 </span>
@@ -336,7 +336,7 @@ export default function BusPayment({ params }) {
                     <dd>{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
                   </div>
                 ))}
-                <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[#0b1c30]">
+                <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
                   <dt>Total Amount</dt>
                   <dd>{total}</dd>
                 </div>

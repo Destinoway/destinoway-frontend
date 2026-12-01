@@ -5,7 +5,7 @@ import Image from "next/image";
 export default function WhatsNew() {
   return (
     <section className="mx-auto mt-6 hidden w-full max-w-[1233px] px-4 pb-12 md:block">
-      <h2 className={`${SECTION_TITLE_TYPE} text-[#0f172a]`}>What&apos;s New on Destinoway</h2>
+      <h2 className={`${SECTION_TITLE_TYPE} text-[var(--theme-text-primary)]`}>What&apos;s New on Destinoway</h2>
       <p className={`${SECTION_DESCRIPTION_TYPE} mt-0.5 text-[#64748b]`}>
         Passenger-first innovations engineered for peace of mind, flexibility, and real-time transit safety.
       </p>
@@ -21,7 +21,7 @@ export default function WhatsNew() {
               <span className={`flex size-10 items-center justify-center rounded-xl backdrop-blur-[6px] ${item.iconBox}`}>
                 <Image src={item.icon} alt="" width={item.iconSize[0]} height={item.iconSize[1]} />
               </span>
-              <h3 className="pt-2 text-lg leading-7 font-bold text-white">{item.title}</h3>
+              <h3 className="pt-2 text-lg leading-7 font-bold text-[var(--theme-white)]">{item.title}</h3>
               <p className="text-xs leading-4" style={{ color: item.textColor }}>
                 {item.text}
               </p>

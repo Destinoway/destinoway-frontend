@@ -62,14 +62,14 @@ function Pagination({ page, pages, total, shown, onPage }) {
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-col items-center justify-between gap-3 rounded-md border border-[rgba(198,197,209,0.3)] bg-white px-6 py-[25px] sm:flex-row"
+      className="flex flex-col items-center justify-between gap-3 rounded-md border border-[rgba(198,197,209,0.3)] bg-[var(--theme-white)] px-6 py-[25px] sm:flex-row"
     >
       <p className="text-xs text-[#45464f]">
-        Showing <strong className="text-[#0b1c30]">{shown}</strong> of <strong className="text-[#0b1c30]">{total}</strong> buses
+        Showing <strong className="text-[var(--theme-text-primary)]">{shown}</strong> of <strong className="text-[var(--theme-text-primary)]">{total}</strong> buses
         available
       </p>
       <div className="flex items-center gap-1.5">
-        <button type="button" className={`${btn} bg-[#e5eeff] text-[#05144b]`} disabled={page === 1} onClick={() => onPage(page - 1)}>
+        <button type="button" className={`${btn} bg-[#e5eeff] text-[var(--theme-text-primary)]`} disabled={page === 1} onClick={() => onPage(page - 1)}>
           Previous
         </button>
         {nums.map((n, i) =>
@@ -83,13 +83,13 @@ function Pagination({ page, pages, total, shown, onPage }) {
               type="button"
               aria-current={n === page ? "page" : undefined}
               onClick={() => onPage(n)}
-              className={`${btn} ${n === page ? "bg-[#05144b] text-white" : "text-[#0b1c30] hover:bg-[#e5eeff]"}`}
+              className={`${btn} ${n === page ? "bg-[var(--theme-secondary)] text-[var(--theme-white)]" : "text-[var(--theme-text-primary)] hover:bg-[#e5eeff]"}`}
             >
               {n}
             </button>
           ),
         )}
-        <button type="button" className={`${btn} bg-[#e5eeff] text-[#05144b]`} disabled={page === pages} onClick={() => onPage(page + 1)}>
+        <button type="button" className={`${btn} bg-[#e5eeff] text-[var(--theme-text-primary)]`} disabled={page === pages} onClick={() => onPage(page + 1)}>
           Next
         </button>
       </div>
@@ -194,8 +194,8 @@ export default function BusResults({ query }) {
   const queryKey = `${query.from}|${query.to}|${query.date}`;
 
   return (
-    <div className="min-h-screen bg-[#d5e0e6] pb-16">
-      <div className="bg-[#05144b] px-3 pt-[31px] pb-12 sm:px-4">
+    <div className="min-h-screen bg-[var(--theme-website-background)] pb-16">
+      <div className="bg-[var(--theme-secondary)] px-3 pt-[31px] pb-12 sm:px-4">
         <div className="mx-auto max-w-[1280px]">
           <ResultsSearchBar key={queryKey} query={query} />
         </div>
@@ -224,27 +224,27 @@ export default function BusResults({ query }) {
           {status === "loading" ? (
             <BusResultsSkeleton />
           ) : status === "error" ? (
-            <div role="alert" className="rounded-md bg-white p-8 text-center">
+            <div role="alert" className="rounded-md bg-[var(--theme-white)] p-8 text-center">
               <p>We couldn&apos;t load bus results. Please try again.</p>
-              <button type="button" className="mt-3 font-bold text-[#ba611e]" onClick={() => {
+              <button type="button" className="mt-3 font-bold text-[var(--theme-text-secondary)]" onClick={() => {
                 setSearch({ status: "loading", buses: [] });
                 setAttempt((value) => value + 1);
               }}>Retry</button>
             </div>
           ) : !buses.length ? (
-            <p className="rounded-md bg-white p-8 text-center">No buses available for this route and date.</p>
+            <p className="rounded-md bg-[var(--theme-white)] p-8 text-center">No buses available for this route and date.</p>
           ) : pageItems.length > 0 ? (
             pageItems.map((bus) => (
               <BusCard key={bus.id} bus={bus} />
             ))
           ) : (
-            <div className="flex flex-col items-center gap-3 rounded-md border border-[rgba(198,197,209,0.3)] bg-white px-6 py-14 text-center">
-              <p className="text-base font-bold text-[#0b1c30]">No buses match these filters</p>
+            <div className="flex flex-col items-center gap-3 rounded-md border border-[rgba(198,197,209,0.3)] bg-[var(--theme-white)] px-6 py-14 text-center">
+              <p className="text-base font-bold text-[var(--theme-text-primary)]">No buses match these filters</p>
               <p className="text-sm text-[#45464f]">Try removing a filter or picking another date.</p>
               <button
                 type="button"
                 onClick={() => setFilters(EMPTY_FILTERS)}
-                className="cursor-pointer rounded-lg bg-[#e58a00] px-5 py-2 text-sm font-bold text-white"
+                className="cursor-pointer rounded-lg bg-[var(--theme-primary)] px-5 py-2 text-sm font-bold text-[var(--theme-white)]"
               >
                 Reset all filters
               </button>
@@ -266,7 +266,7 @@ export default function BusResults({ query }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            className="w-full cursor-pointer rounded-lg bg-[#e58a00] py-2.5 text-sm font-bold text-white"
+            className="w-full cursor-pointer rounded-lg bg-[var(--theme-primary)] py-2.5 text-sm font-bold text-[var(--theme-white)]"
           >
             Show {results.length} {results.length === 1 ? "bus" : "buses"}
           </button>

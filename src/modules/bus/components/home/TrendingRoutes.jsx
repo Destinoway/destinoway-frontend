@@ -11,7 +11,7 @@ const routeKey = (r) => `${r.from}-${r.to}`;
 
 function RouteCard({ route, onBook }) {
   return (
-    <article className="flex w-[calc(100%-12px)] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-[#f1f5f9] bg-white p-px shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] md:w-auto">
+    <article className="flex w-[calc(100%-12px)] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-[#f1f5f9] bg-[var(--theme-white)] p-px shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] md:w-auto">
       <div className="relative h-[220px] w-full overflow-hidden rounded-t-[23px] min-[400px]:h-[256px]">
         <Image
           src={route.image}
@@ -21,7 +21,7 @@ function RouteCard({ route, onBook }) {
           className="object-cover"
         />
         <span
-          className="absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] leading-[16.5px] font-bold tracking-[0.55px] text-white uppercase backdrop-blur-[2px]"
+          className="absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] leading-[16.5px] font-bold tracking-[0.55px] text-[var(--theme-white)] uppercase backdrop-blur-[2px]"
           style={{ backgroundColor: route.badgeBg }}
         >
           {route.badge}
@@ -37,14 +37,14 @@ function RouteCard({ route, onBook }) {
           <span className="text-xs leading-4 text-[#94a3b8]">Duration: {route.duration}</span>
           <span className="text-xs leading-4 font-bold text-[#f59e0b]">★ {route.rating}</span>
         </div>
-        <h3 className="text-lg leading-7 font-bold text-[#1e293b] md:text-xl">{route.title}</h3>
+        <h3 className="text-lg leading-7 font-bold text-[var(--theme-text-primary)] md:text-xl">{route.title}</h3>
         <p className="line-clamp-2 pt-1 pb-3 text-xs leading-4 text-[#64748b]">{route.text}</p>
         <div className="mt-auto flex items-center justify-between border-t border-[#f1f5f9] pt-[17px]">
           <span className="text-xs leading-4 font-semibold text-[#047857]">{route.availability}</span>
           <button
             type="button"
             onClick={() => onBook(route)}
-            className="cursor-pointer text-xs leading-4 font-bold tracking-[0.6px] text-[#0b3b2c] uppercase hover:text-[#ba611e]"
+            className="cursor-pointer text-xs leading-4 font-bold tracking-[0.6px] text-[#0b3b2c] uppercase hover:text-[var(--theme-text-secondary)]"
           >
             Book Now →
           </button>
@@ -93,7 +93,7 @@ export default function TrendingRoutes() {
   const pill = (isActive) =>
     `shrink-0 cursor-pointer rounded-full px-5 py-2 text-xs leading-4 font-bold whitespace-nowrap transition-colors ${
       isActive
-        ? "bg-[#ba611e] text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
+        ? "bg-[var(--theme-primary)] text-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]"
         : "bg-[#f1f5f9] text-[#475569] hover:bg-[#ffedd5]"
     }`;
 
@@ -101,10 +101,10 @@ export default function TrendingRoutes() {
     <section className="mx-auto mt-6 w-full max-w-[1229px] px-2.5 sm:px-4">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1.5 pt-0.5">
-          <p className="hidden text-sm leading-5 font-extrabold tracking-[1.4px] text-[#0f172a] uppercase md:block">
+          <p className="hidden text-sm leading-5 font-extrabold tracking-[1.4px] text-[var(--theme-text-primary)] uppercase md:block">
             Top Selected Routes
           </p>
-          <h2 className={`${SECTION_TITLE_TYPE} text-[#05144b]`}>Trending Destinations</h2>
+          <h2 className={`${SECTION_TITLE_TYPE} text-[var(--theme-text-primary)]`}>Trending Destinations</h2>
           <p className={`${SECTION_DESCRIPTION_TYPE} max-w-[512px] pt-0.5 text-[#64748b]`}>
             These destinations are trending because they offer authentic experiences, breathtaking highway views, and
             comfortable overnight sleeper coach rides.
@@ -166,7 +166,7 @@ export default function TrendingRoutes() {
                   aria-label={`Show ${route.title}`}
                   onClick={() => goTo(i)}
                   className={`cursor-pointer rounded-full transition-all ${
-                    slide === i ? "size-3 bg-[#ba611e]" : "size-2.5 bg-[#d9d9d9]"
+                    slide === i ? "size-3 bg-[var(--theme-primary)]" : "size-2.5 bg-[#d9d9d9]"
                   }`}
                 />
               ))}
@@ -181,7 +181,7 @@ export default function TrendingRoutes() {
           <button
             type="button"
             onClick={() => bookRoute(activeFilter)}
-            className="cursor-pointer rounded-[7px] bg-[#ba611e] px-5 py-2 text-xs leading-4 font-bold text-white"
+            className="cursor-pointer rounded-[7px] bg-[var(--theme-primary)] px-5 py-2 text-xs leading-4 font-bold text-[var(--theme-white)]"
           >
             Search this route
           </button>

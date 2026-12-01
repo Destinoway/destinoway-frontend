@@ -20,7 +20,7 @@ import { PriceDetails } from "./FareSidebar";
 import TravelerDetails from "./TravelerDetails";
 
 const IMG = "/images/bus/booking";
-const card = "rounded-xl bg-white p-4 sm:p-6";
+const card = "rounded-xl bg-[var(--theme-white)] p-4 sm:p-6";
 
 const emptyPassenger = (seat) => {
   const gender = seat.state === "availableFemale" ? "Female" : seat.state === "availableMale" ? "Male" : "";
@@ -80,11 +80,11 @@ export default function BusBooking({ params }) {
   const booking = saved?.selection;
   if (!booking) {
     return (
-      <div className="min-h-[60vh] bg-[#d5e0e6] px-4 py-16">
-        <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl bg-white p-8 text-center shadow-[1px_1px_10px_rgba(0,0,0,0.1)]">
-          <h1 className="text-xl font-bold text-[#05144b]">We couldn&apos;t load this booking</h1>
+      <div className="min-h-[60vh] bg-[var(--theme-website-background)] px-4 py-16">
+        <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl bg-[var(--theme-white)] p-8 text-center shadow-[1px_1px_10px_rgba(0,0,0,0.1)]">
+          <h1 className="text-xl font-bold text-[var(--theme-text-primary)]">We couldn&apos;t load this booking</h1>
           <p className="text-sm text-[#45464f]">Please select seats and boarding and dropping points again.</p>
-          <Link href={searchHref} className="rounded-lg bg-[#e08b00] px-6 py-2.5 text-sm font-bold text-white">
+          <Link href={searchHref} className="rounded-lg bg-[var(--theme-primary)] px-6 py-2.5 text-sm font-bold text-[var(--theme-white)]">
             Back to bus results
           </Link>
         </div>
@@ -179,15 +179,15 @@ export default function BusBooking({ params }) {
   };
 
   const field = (err) =>
-    `flex h-[46px] items-center rounded-lg bg-[#eff4ff] ring-1 focus-within:ring-[#05144b] ${err ? "ring-[#dc2626]" : "ring-transparent"}`;
+    `flex h-[46px] items-center rounded-lg bg-[#eff4ff] ring-1 focus-within:ring-[var(--theme-border)] ${err ? "ring-[#dc2626]" : "ring-transparent"}`;
 
   return (
-    <div className="relative min-h-screen bg-[#d5e0e6] pb-16 lg:pb-28">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
+    <div className="relative min-h-screen bg-[var(--theme-website-background)] pb-16 lg:pb-28">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[var(--theme-secondary)]" />
 
       <div className="relative mx-auto max-w-[1283px] px-3 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pt-8 pb-6">
-          <Link href={searchHref} className="flex items-center gap-1 text-sm leading-4 font-semibold text-white hover:underline">
+          <Link href={searchHref} className="flex items-center gap-1 text-sm leading-4 font-semibold text-[var(--theme-white)] hover:underline">
             <span aria-hidden>←</span> Back to Seat Selection
           </Link>
         </div>
@@ -197,13 +197,13 @@ export default function BusBooking({ params }) {
             <TripSummary bus={bus} seats={seats} pickup={pickup} drop={drop} date={params} />
 
             {!isAuthenticated && (
-              <div className="flex flex-col gap-3 rounded-xl bg-white p-4 drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-xl bg-[var(--theme-white)] p-4 drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#07164c]">
                     <Image src={`${IMG}/account.svg`} alt="" width={18.33} height={18.33} />
                   </span>
                   <div className="flex flex-col gap-0.5">
-                    <p className="text-base leading-5 font-semibold tracking-[0.14px] text-[#0b1c30]">Have a Destinoway Account?</p>
+                    <p className="text-base leading-5 font-semibold tracking-[0.14px] text-[var(--theme-text-primary)]">Have a Destinoway Account?</p>
                     <p className="text-xs leading-4 text-[#45464f]">
                       Log in to continue to payment and find your ticket in booking history.
                     </p>
@@ -212,7 +212,7 @@ export default function BusBooking({ params }) {
                 <button
                   type="button"
                   onClick={() => requireAuth()}
-                  className="h-[38px] shrink-0 cursor-pointer rounded-lg bg-[#05144b] px-6 text-xs leading-4 font-semibold tracking-[0.24px] text-white hover:bg-[#0c2fb1]"
+                  className="h-[38px] shrink-0 cursor-pointer rounded-lg bg-[var(--theme-secondary)] px-6 text-xs leading-4 font-semibold tracking-[0.24px] text-[var(--theme-white)] hover:bg-[var(--theme-hover)]"
                 >
                   Quick Log In
                 </button>
@@ -229,7 +229,7 @@ export default function BusBooking({ params }) {
             />
 
             <section id="contact-info" className={`${card} scroll-mt-6 sm:min-h-[196px] drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)]`}>
-              <h2 className="text-xl leading-6 font-semibold text-[#0b1c30] sm:text-2xl">Contact Information</h2>
+              <h2 className="text-xl leading-6 font-semibold text-[var(--theme-text-primary)] sm:text-2xl">Contact Information</h2>
               <p className="pt-1.5 pb-4 text-xs leading-4 text-[#45464f]">
                 Enter the contact details for this booking.
               </p>
@@ -239,7 +239,7 @@ export default function BusBooking({ params }) {
                     Mobile Phone Number *
                   </label>
                   <div className={`${field(errors.contactErr.phone)} px-2`}>
-                    <span className="flex items-center gap-1 px-1 text-xs font-semibold tracking-[0.24px] text-[#0b1c30]">
+                    <span className="flex items-center gap-1 px-1 text-xs font-semibold tracking-[0.24px] text-[var(--theme-text-primary)]">
                       <span aria-hidden>🇮🇳</span> +91
                     </span>
                     <span className="mx-1 h-5 w-px bg-[#c6c5d1]" />
@@ -251,7 +251,7 @@ export default function BusBooking({ params }) {
                       value={contact.phone}
                       onChange={(e) => setContact({ ...contact, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
                       placeholder="98230 44912"
-                      className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[#0b1c30] outline-none placeholder:text-[#999]"
+                      className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
                     />
                     <Image src={`${IMG}/phone.svg`} alt="" width={15.25} height={16.5} className="mr-1" />
                   </div>
@@ -269,7 +269,7 @@ export default function BusBooking({ params }) {
                       value={contact.email}
                       onChange={(e) => setContact({ ...contact, email: e.target.value })}
                       placeholder="rahul.sharma@example.com"
-                      className="min-w-0 flex-1 bg-transparent text-sm text-[#0b1c30] outline-none placeholder:text-[#999]"
+                      className="min-w-0 flex-1 bg-transparent text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
                     />
                     <Image src={`${IMG}/mail.svg`} alt="" width={15} height={12} />
                   </div>
@@ -282,16 +282,16 @@ export default function BusBooking({ params }) {
               <div className="flex flex-col gap-1">
                 <span className="text-sm leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">Estimated Seat Fare</span>
                 <p className="flex items-baseline gap-1">
-                  <span className="text-[32px] leading-10 font-bold tracking-[-0.64px] text-[#0b1c30] sm:text-4xl">{inr(estimatedFare)}</span>
+                  <span className="text-[32px] leading-10 font-bold tracking-[-0.64px] text-[var(--theme-text-primary)] sm:text-4xl">{inr(estimatedFare)}</span>
                   <span className="text-xs leading-4 text-[#45464f]">(Final fares shown before payment)</span>
                 </p>
                 <p className="text-xs leading-4 text-[#45464f]">
                   By proceeding, you agree to the{" "}
-                  <Link href="/terms-conditions" className="text-[#0b1c30] underline">
+                  <Link href="/terms-conditions" className="text-[var(--theme-text-primary)] underline">
                     Terms of Service
                   </Link>{" "}
                   &amp;{" "}
-                  <Link href="/terms-conditions" className="text-[#0b1c30] underline">
+                  <Link href="/terms-conditions" className="text-[var(--theme-text-primary)] underline">
                     Cancellation Policy
                   </Link>
                   .
@@ -301,7 +301,7 @@ export default function BusBooking({ params }) {
                 type="button"
                 onClick={proceed}
                 disabled={busy}
-                className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e08b00] px-6 py-4 text-lg xl:px-12 leading-7 font-bold tracking-[-0.5px] text-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] hover:bg-[#c97c00] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--theme-primary)] px-6 py-4 text-lg xl:px-12 leading-7 font-bold tracking-[-0.5px] text-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] hover:bg-[var(--theme-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Preparing seats..." : "Proceed to Payment"}
                 <Image src={`${IMG}/proceed-arrow.svg`} alt="" width={13.33} height={13.33} />

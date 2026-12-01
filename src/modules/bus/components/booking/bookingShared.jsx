@@ -8,7 +8,7 @@ import { useState, useSyncExternalStore } from "react";
 // Shared by the booking (passenger details) and payment pages.
 
 const IMG = "/images/bus/booking";
-const card = "rounded-xl bg-white p-4 sm:p-6";
+const card = "rounded-xl bg-[var(--theme-white)] p-4 sm:p-6";
 const shadow = "shadow-[1px_1px_10px_rgba(0,0,0,0.2)]";
 
 const AMENITY_PILLS = {
@@ -51,14 +51,14 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
   return (
     <section className={`${card} ${shadow} flex flex-col gap-4`} aria-labelledby="booking-details">
       <div className="flex items-center justify-between">
-        <h2 id="booking-details" className="text-xl leading-4 font-bold text-[#05144b]">
+        <h2 id="booking-details" className="text-xl leading-4 font-bold text-[var(--theme-text-primary)]">
           Booking Details
         </h2>
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="flex cursor-pointer items-center gap-2 text-sm font-medium tracking-[0.33px] text-[#0b1c30] sm:text-base"
+          className="flex cursor-pointer items-center gap-2 text-sm font-medium tracking-[0.33px] text-[var(--theme-text-primary)] sm:text-base"
         >
           PREVIEW
           <Image src={`${IMG}/chevron-small.svg`} alt="" width={8} height={4.93} className={open ? "rotate-180" : ""} />
@@ -71,7 +71,7 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
             <Image src={`${IMG}/bus.svg`} alt="" width={16} height={19} />
           </span>
           <div className="flex flex-col gap-0.5">
-            <p className="flex items-center gap-1 text-xl leading-7 font-bold tracking-[-0.5px] text-[#0b1c30]">
+            <p className="flex items-center gap-1 text-xl leading-7 font-bold tracking-[-0.5px] text-[var(--theme-text-primary)]">
               {from}
               <Image src={`${IMG}/arrow-right.svg`} alt="to" width={13.33} height={13.33} />
               {to}
@@ -80,7 +80,7 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
               <Image src={`${IMG}/calendar.svg`} alt="" width={10.5} height={11.67} />
               {dayjs(date.date).format("dddd, DD MMM YYYY")}
               <span className="size-1 rounded-full bg-[#767680]" />
-              <span className="font-medium text-[#ba611e]">{clock12(bus.depMins)}</span>
+              <span className="font-medium text-[var(--theme-text-secondary)]">{clock12(bus.depMins)}</span>
             </p>
             <p className="pt-1 text-base leading-7 font-medium text-[#727272]">{bus.operator}</p>
           </div>
@@ -99,7 +99,7 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
           <span className="h-8 w-px bg-[#dce9ff]" />
           <div className="flex flex-col items-end">
             <span className="text-[11px] leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">Travellers</span>
-            <span className="text-base leading-[22px] font-bold text-[#0b1c30]">
+            <span className="text-base leading-[22px] font-bold text-[var(--theme-text-primary)]">
               {seats.length} {seats.length === 1 ? "Adult" : "Adults"}
             </span>
           </div>
@@ -111,8 +111,8 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
           <div className="grid grid-cols-2 gap-4 rounded-xl bg-[#eff4ff] p-4 md:grid-cols-12">
             <div className="flex flex-col md:col-span-4">
               <span className="text-[11px] leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">Boarding</span>
-              <span className="pt-0.5 text-xl leading-7 font-semibold text-[#0b1c30]">{pickup.time}</span>
-              <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-[#0b1c30]">{bus.depDate}</span>
+              <span className="pt-0.5 text-xl leading-7 font-semibold text-[var(--theme-text-primary)]">{pickup.time}</span>
+              <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-[var(--theme-text-primary)]">{bus.depDate}</span>
               <span className="pt-1 text-xs leading-4 text-[#45464f]">
                 {pickup.name}, {pickup.address}
               </span>
@@ -122,17 +122,17 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
               <span className="relative my-1.5 flex h-2.5 w-full max-w-[220px] items-center">
                 <span className="absolute left-0 size-2.5 rounded-full bg-black" />
                 <span className="mx-[18px] h-0.5 flex-1 bg-[#c6c5d1]" />
-                <span className="absolute left-1/2 flex size-3 -translate-x-1/2 items-center justify-center rounded-full bg-[#fd9d25]">
+                <span className="absolute left-1/2 flex size-3 -translate-x-1/2 items-center justify-center rounded-full bg-[var(--theme-primary)]">
                   <span className="size-1.5 rounded-full bg-[#673b00]" />
                 </span>
-                <span className="absolute right-0 size-2.5 rounded-full bg-[#fd9d25]" />
+                <span className="absolute right-0 size-2.5 rounded-full bg-[var(--theme-primary)]" />
               </span>
               <span className="text-xs leading-4 font-medium text-[#8a5100]">{bus.routeNote}</span>
             </div>
             <div className="flex flex-col items-end text-right md:col-span-4">
               <span className="text-[11px] leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">Dropping</span>
-              <span className="pt-0.5 text-xl leading-7 font-semibold text-[#0b1c30]">{drop.time}</span>
-              <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-[#0b1c30]">{bus.arrDate}</span>
+              <span className="pt-0.5 text-xl leading-7 font-semibold text-[var(--theme-text-primary)]">{drop.time}</span>
+              <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-[var(--theme-text-primary)]">{bus.arrDate}</span>
               <span className="pt-1 text-xs leading-4 text-[#45464f]">
                 {drop.name}, {drop.address}
               </span>
@@ -145,7 +145,7 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
                 return (
                   <li
                     key={a.key}
-                    className="flex items-center gap-1 rounded bg-[#e5eeff] px-2 py-1 text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#0b1c30]"
+                    className="flex items-center gap-1 rounded bg-[#e5eeff] px-2 py-1 text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[var(--theme-text-primary)]"
                   >
                     <Image src={pill.icon} alt="" width={pill.size[0]} height={pill.size[1]} />
                     {pill.label}
@@ -157,7 +157,7 @@ export function TripSummary({ bus, seats, pickup, drop, date }) {
               type="button"
               onClick={() => setTerms(!terms)}
               aria-expanded={terms}
-              className="flex cursor-pointer items-center gap-1 self-start text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#0b1c30]"
+              className="flex cursor-pointer items-center gap-1 self-start text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[var(--theme-text-primary)]"
             >
               <Image src={`${IMG}/terms.svg`} alt="" width={13.33} height={13.33} />
               Cancellation Terms

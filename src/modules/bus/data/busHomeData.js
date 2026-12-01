@@ -3,7 +3,7 @@
 
 const IMG = "/images/bus";
 
-export const BUS_ACCENT = "#ba611e";
+export const BUS_ACCENT = "var(--theme-primary)";
 
 export const TRIP_MODES = [
   { key: "oneway", label: "One-way / Daily", icon: `${IMG}/mode-oneway.svg`, iconSize: [10.8, 12.83] },
@@ -284,7 +284,7 @@ export const CABIN_CLASSES = [
     icon: `${IMG}/class-sleeper.svg`,
     iconSize: [24.03, 16.47],
     badge: "Night Travel",
-    badgeClass: "bg-[#f1f5f9] text-[#05144b]",
+    badgeClass: "bg-[#f1f5f9] text-[var(--theme-text-primary)]",
     features: ["Individual berth curtains", "Clean fresh linen & pillow", "Privacy warm night lamp", "Dedicated luggage bay"],
     price: "₹599",
   },
@@ -294,7 +294,7 @@ export const CABIN_CLASSES = [
     icon: `${IMG}/class-volvo.svg`,
     iconSize: [17.55, 21.89],
     badge: "Ultra Luxury",
-    badgeClass: "bg-[rgba(186,97,30,0.15)] text-[#ba611e]",
+    badgeClass: "bg-[var(--theme-primary)]/15 text-[var(--theme-text-primary)]",
     features: ["Multi-axle air suspension", "Onboard infotainment screens", "Complimentary snacks & water", "Clean washroom onboard"],
     price: "₹849",
   },
