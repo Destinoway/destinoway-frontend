@@ -1,4 +1,4 @@
-import { formatSupplierDate } from "./supplierDate";
+import { formatSupplierDate } from "./supplierDate.js";
 
 const SUPPORTED_DESTINATION_TYPES = new Set([
   "city",
@@ -177,6 +177,7 @@ export const buildHotelPayload = ({
     currency: "INR",
     nationality: "IN",
     countryOfResidence: "IN",
+    destinationCountryCode: cityData?.countryCode || "",
 
     hotelName,
     starRating: starCategory,
