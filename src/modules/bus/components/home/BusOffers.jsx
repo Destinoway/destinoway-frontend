@@ -63,7 +63,7 @@ function OfferCard({ offer, onCopy }) {
       <div className="relative flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <span
-            className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] leading-[16.5px] font-bold tracking-[0.275px] text-white uppercase"
+            className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] leading-[16.5px] font-bold tracking-[0.275px] text-[var(--theme-white)] uppercase"
             style={{ backgroundColor: offer.tagBg }}
           >
             {offer.tagIcon && <Image src={offer.tagIcon} alt="" width={11} height={10.5} />}
@@ -71,7 +71,7 @@ function OfferCard({ offer, onCopy }) {
           </span>
           <span className="text-[11px] leading-[16.5px] font-medium text-[#64748b]">{offer.validTill}</span>
         </div>
-        <h3 className="pt-1 text-base leading-[22px] font-bold text-[#0f172a]">{offer.title}</h3>
+        <h3 className="pt-1 text-base leading-[22px] font-bold text-[var(--theme-text-primary)]">{offer.title}</h3>
         <p className="max-w-[230px] text-xs leading-4 text-[#475569]">{offer.text}</p>
       </div>
 
@@ -80,7 +80,7 @@ function OfferCard({ offer, onCopy }) {
           type="button"
           onClick={() => onCopy(offer.code)}
           title="Copy code"
-          className="cursor-pointer rounded border border-dashed bg-white px-[11px] py-[5px] font-mono text-[11px] leading-4 font-semibold tracking-[0.6px] text-[#1e293b] sm:text-xs"
+          className="cursor-pointer rounded border border-dashed bg-[var(--theme-white)] px-[11px] py-[5px] font-mono text-[11px] leading-4 font-semibold tracking-[0.6px] text-[var(--theme-text-primary)] sm:text-xs"
           style={{ borderColor: offer.codeBorder }}
         >
           {offer.code}
@@ -119,7 +119,7 @@ export default function BusOffers() {
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-2">
               <Image src="/images/bus/offers-tag.svg" alt="" width={18.31} height={18.33} />
-              <h2 className="text-2xl leading-8 font-bold text-[#0f172a]">Offers For You</h2>
+              <h2 className="text-2xl leading-8 font-bold text-[var(--theme-text-primary)]">Offers For You</h2>
             </div>
             <p className="text-sm leading-5 text-[#64748b]">
               Explore hot verified promo codes, cashback, and exclusive fleet discounts.
@@ -137,8 +137,8 @@ export default function BusOffers() {
                   onClick={() => setFilter(f.key)}
                   className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-[15px] py-[7px] text-xs leading-4 whitespace-nowrap ${
                     active
-                      ? "bg-[#ba611e] font-bold text-white"
-                      : "border border-[#e2e8f0] bg-white font-semibold text-[#334155] hover:border-[#ba611e]"
+                      ? "bg-[var(--theme-primary)] font-bold text-[var(--theme-white)]"
+                      : "border border-[#e2e8f0] bg-[var(--theme-white)] font-semibold text-[#334155] hover:border-[var(--theme-primary)]"
                   }`}
                 >
                   {f.icon && <Image src={f.icon} alt="" width={13.42} height={11.08} />}

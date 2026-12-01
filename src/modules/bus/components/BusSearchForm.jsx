@@ -1,10 +1,10 @@
 "use client";
 
-import { DatePicker, Select } from "antd";
+import { Select } from "antd";
+import BusJourneyCalendar from "./BusJourneyCalendar";
 import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
 import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
 import { useState } from "react";
-import dayjs from "dayjs";
 
 export default function BusSearchForm() {
   const { from, to, date, setFrom, setTo, setDate } = useBusSearchStore();
@@ -26,34 +26,30 @@ export default function BusSearchForm() {
 
       <div className="grid md:grid-cols-4 gap-4">
         <Select
-          showSearch
+          showSearch={{ onSearch: setFromSearchText, filterOption: false }}
           size="large"
           placeholder="From"
           value={from || undefined}
           onChange={setFrom}
-          onSearch={setFromSearchText}
           loading={fromLoading}
           options={stationOptions(fromOptions)}
-          filterOption={false}
           variant="borderless"
         />
         <Select
-          showSearch
+          showSearch={{ onSearch: setToSearchText, filterOption: false }}
           size="large"
           placeholder="To"
           value={to || undefined}
           onChange={setTo}
-          onSearch={setToSearchText}
           loading={toLoading}
           options={stationOptions(toOptions)}
-          filterOption={false}
           variant="borderless"
         />
 
-        <DatePicker
-          className="w-full h-15"
-          value={date ? dayjs(date, "YYYY-MM-DD") : null}
-          onChange={(d) => setDate(d.format("YYYY-MM-DD"))}
+        <BusJourneyCalendar
+          value={date}
+          onChange={setDate}
+          className="h-15 w-full cursor-pointer rounded-xl border border-gray-300 bg-white px-3 text-left text-sm font-semibold focus-visible:outline-2"
         />
 
         <Select

@@ -12,6 +12,11 @@ import Link from "next/link";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import CancellationPolicyRules from "../CancellationPolicyRules";
+import {
+  getBookingCancellationPolicies,
+  getStructuredCancellationPolicies,
+} from "../../utils/cancellationPolicies";
 import BackgroundSection from "../hotel-booking/BackgroundSection";
 import BookingSummaryCard from "./BookingSummaryCard";
 import CouponCard from "./CouponCard";
@@ -34,6 +39,10 @@ export default function HotelCheckoutContent({
   const hotel =
     bookingData?.supplierData || supplierResponse?.HotelDetails || {};
   const room = bookingData?.selectedRoom || supplierRooms[0] || {};
+  const cancellationPolicies = getStructuredCancellationPolicies(
+    bookingData?.selectedRatePlan?.cancellationPolicies,
+    getBookingCancellationPolicies(booking, room),
+  );
   const occupants = booking?.guestDetails || [];
   const search = bookingData?.searchData || {
     checkIn: booking?.checkInDate,
@@ -191,6 +200,25 @@ export default function HotelCheckoutContent({
                 room={room}
                 search={search}
               />
+              {cancellationPolicies.length > 0 && (
+                <div className="overflow-hidden rounded-xl border border-[#E5EEF7] bg-white shadow-[0_10px_35px_rgba(5,20,75,0.08)]">
+                  <div className="border-b border-[#E5EEF7] px-5 py-4">
+                    <h2 className="m-0 text-[17px] font-bold text-[#05144b]">
+                      Cancellation Policy
+                    </h2>
+                  </div>
+                  <div className="space-y-3 p-5">
+                    <CancellationPolicyRules
+                      policies={cancellationPolicies}
+                      currency={booking?.pricing?.currency || "INR"}
+                    />
+                    <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-800">
+                      Cancellation charges depend on the date and the
+                      supplier&apos;s policy.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <CustomerSummaryCard
                 customer={customer}

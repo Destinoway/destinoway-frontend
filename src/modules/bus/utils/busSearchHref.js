@@ -1,3 +1,5 @@
+export const DEFAULT_BUS_ROUTE = { from: "Chennai", to: "Bangalore" };
+
 // URL for the bus results page: /bus/search?from=…&to=…&date=YYYY-MM-DD
 export const busSearchHref = ({ from, to, date }) =>
   `/bus/search?${new URLSearchParams({ from: from.trim(), to: to.trim(), date }).toString()}`;

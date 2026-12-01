@@ -1,11 +1,12 @@
 import BusResults from "@/modules/bus/components/results/BusResults";
+import { DEFAULT_BUS_ROUTE } from "@/modules/bus/utils/busSearchHref";
 import dayjs from "dayjs";
 
 const one = (v) => (Array.isArray(v) ? v[0] : v) || "";
 
 function normalize(sp) {
-  const from = one(sp.from).trim() || "Jaipur, Sindhi Camp";
-  const to = one(sp.to).trim() || "Delhi, Kashmiri Gate";
+  const from = one(sp.from).trim() || DEFAULT_BUS_ROUTE.from;
+  const to = one(sp.to).trim() || DEFAULT_BUS_ROUTE.to;
   const raw = one(sp.date);
   const parsed = dayjs(raw, "YYYY-MM-DD");
   const today = dayjs().startOf("day");
@@ -26,5 +27,5 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function BusSearchPage({ searchParams }) {
   const query = normalize(await searchParams);
-  return <BusResults query={query} />;
+  return <BusResults key={JSON.stringify(query)} query={query} />;
 }
