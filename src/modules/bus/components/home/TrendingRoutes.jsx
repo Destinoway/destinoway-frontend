@@ -1,18 +1,22 @@
 "use client";
 
-import { SECTION_DESCRIPTION_TYPE, SECTION_TITLE_TYPE } from "@/components/common/SectionHeading";
 import { ROUTE_BADGES, ROUTE_FILTERS, TRENDING_ROUTES } from "@/modules/bus/data/busHomeData";
 import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
 
+import { Caveat } from "next/font/google";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 const routeKey = (r) => `${r.from}-${r.to}`;
+const caveat = Caveat({ subsets: ["latin"], weight: "700" });
+const moreRoutes = ROUTE_FILTERS.filter(
+  (route) => !TRENDING_ROUTES.some((featured) => routeKey(featured) === routeKey(route)),
+);
 
 function RouteCard({ route, onBook }) {
   return (
-    <article className="flex w-[calc(100%-12px)] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-[#f1f5f9] bg-[var(--theme-white)] p-px shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] md:w-auto">
-      <div className="relative h-[220px] w-full overflow-hidden rounded-t-[23px] min-[400px]:h-[256px]">
+    <article className="flex w-[calc(100%-12px)] min-w-0 shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-[#f1f5f9] bg-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] md:w-auto">
+      <div className="relative h-[220px] w-full overflow-hidden min-[400px]:h-[256px]">
         <Image
           src={route.image}
           alt={route.title}
@@ -37,8 +41,8 @@ function RouteCard({ route, onBook }) {
           <span className="text-xs leading-4 text-[#94a3b8]">Duration: {route.duration}</span>
           <span className="text-xs leading-4 font-bold text-[#f59e0b]">★ {route.rating}</span>
         </div>
-        <h3 className="text-lg leading-7 font-bold text-[var(--theme-text-primary)] md:text-xl">{route.title}</h3>
-        <p className="line-clamp-2 pt-1 pb-3 text-xs leading-4 text-[#64748b]">{route.text}</p>
+        <h3 className="text-lg leading-7 font-bold text-[#1e293b] lg:text-xl">{route.title}</h3>
+        <p className="pb-3 pt-1 text-xs leading-4 text-[#64748b] lg:min-h-12">{route.text}</p>
         <div className="mt-auto flex items-center justify-between border-t border-[#f1f5f9] pt-[17px]">
           <span className="text-xs leading-4 font-semibold text-[#047857]">{route.availability}</span>
           <button
@@ -57,6 +61,8 @@ function RouteCard({ route, onBook }) {
 export default function TrendingRoutes() {
   const [active, setActive] = useState("all");
   const [slide, setSlide] = useState(0);
+  const [showMore, setShowMore] = useState(false);
+  const moreRoutesId = useId();
   const trackRef = useRef(null);
   const setRoute = useBusSearchStore((s) => s.setRoute);
 
@@ -66,6 +72,7 @@ export default function TrendingRoutes() {
   const selectFilter = (key) => {
     setActive(key);
     setSlide(0);
+    setShowMore(false);
     trackRef.current?.scrollTo({ left: 0 });
   };
 
@@ -98,14 +105,19 @@ export default function TrendingRoutes() {
     }`;
 
   return (
-    <section className="mx-auto mt-6 w-full max-w-[1229px] px-2.5 sm:px-4">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <section className="mx-auto mt-6 w-full max-w-[1229px] px-2.5 font-roboto sm:px-4">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:pr-[22px]">
         <div className="flex flex-col gap-1.5 pt-0.5">
           <p className="hidden text-sm leading-5 font-extrabold tracking-[1.4px] text-[var(--theme-text-primary)] uppercase md:block">
             Top Selected Routes
           </p>
-          <h2 className={`${SECTION_TITLE_TYPE} text-[var(--theme-text-primary)]`}>Trending Destinations</h2>
-          <p className={`${SECTION_DESCRIPTION_TYPE} max-w-[512px] pt-0.5 text-[#64748b]`}>
+          <h2 className="flex flex-wrap items-baseline gap-x-1 text-3xl font-bold leading-none text-[var(--theme-text-primary)] sm:text-4xl lg:text-5xl">
+            Trending{" "}
+            <span className={`${caveat.className} text-[40px] leading-none text-[var(--theme-primary)] sm:text-5xl lg:text-[60px]`}>
+              Destinations
+            </span>
+          </h2>
+          <p className="max-w-[471px] pt-2 text-sm leading-5 text-[#64748b]">
             These destinations are trending because they offer authentic experiences, breathtaking highway views, and
             comfortable overnight sleeper coach rides.
           </p>
@@ -115,7 +127,7 @@ export default function TrendingRoutes() {
           {ROUTE_BADGES.map((b) => (
             <li
               key={b.label}
-              className="flex flex-col items-center rounded-2xl border border-[#f1f5f9] bg-[#f8fafc] px-[13px] py-[11px]"
+              className="flex min-h-[63px] w-[114px] flex-col items-center justify-center rounded-2xl border border-[#f1f5f9] bg-[#f8fafc] px-2"
             >
               <Image src={b.icon} alt="" width={22} height={22} />
               <span className="pt-1 text-center text-[10px] leading-[15px] font-bold whitespace-nowrap text-[#334155]">
@@ -148,7 +160,7 @@ export default function TrendingRoutes() {
           <div
             ref={trackRef}
             onScroll={onTrackScroll}
-            className="mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] md:mt-6 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+            className="mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] md:mt-6 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3 lg:px-[2.5px] [&::-webkit-scrollbar]:hidden"
           >
             {cards.map((route) => (
               <RouteCard key={route.id} route={route} onBook={bookRoute} />
@@ -185,6 +197,28 @@ export default function TrendingRoutes() {
           >
             Search this route
           </button>
+        </div>
+      )}
+      {active === "all" && (
+        <div className="mt-[25px] flex flex-col items-center gap-3">
+          <button
+            type="button"
+            aria-expanded={showMore}
+            aria-controls={moreRoutesId}
+            onClick={() => setShowMore(!showMore)}
+            className="cursor-pointer rounded-[7px] bg-[var(--theme-primary)] px-5 py-2 text-xs font-bold leading-4 text-[var(--theme-white)] hover:bg-[var(--theme-hover)]"
+          >
+            {showMore ? "View Less" : "View More"}
+          </button>
+          <ul id={moreRoutesId} hidden={!showMore} className={showMore ? "flex flex-wrap justify-center gap-2" : undefined}>
+            {moreRoutes.map((route) => (
+              <li key={routeKey(route)}>
+                <button type="button" className={pill(false)} onClick={() => bookRoute(route)}>
+                  {route.from} &rarr; {route.to}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>

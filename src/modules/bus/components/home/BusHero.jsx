@@ -6,7 +6,8 @@ import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
 import { HOME_TABS } from "@/modules/shared/config/homeTabs";
 import Tabs from "@/modules/shared/home/components/hero_section/Tabs";
 import styles from "@/modules/shared/home/components/styles/Hero.module.css";
-import { App, DatePicker, Select } from "antd";
+import BusJourneyCalendar from "@/modules/bus/components/BusJourneyCalendar";
+import { App, Select } from "antd";
 import dayjs from "dayjs";
 import { busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { getRecentBusSearchesSnapshot, parseRecentBusSearches, saveRecentBusSearch, subscribeToRecentBusSearches } from "@/modules/bus/utils/recentBusSearches";
@@ -197,7 +198,7 @@ export default function BusHero() {
                 <div className="relative flex min-w-0 flex-1 items-center gap-3 max-md:gap-5">
                   <Image src={`${IMG}/field-calendar.svg`} alt="" width={16.69} height={18.52} className="shrink-0" />
                   <div className="flex min-w-0 flex-col gap-px">
-                    <span className="flex items-baseline gap-1 whitespace-nowrap">
+                    <BusJourneyCalendar value={selected.format("YYYY-MM-DD")} onChange={setDate} className="flex cursor-pointer items-baseline gap-1 rounded whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2">
                       <span className="font-jost text-[21px] leading-none font-semibold sm:text-[23px] lg:text-[26px] text-[var(--theme-text-primary)]">
                         {selected.format("DD")}
                       </span>
@@ -207,18 +208,8 @@ export default function BusHero() {
                       <span className="text-[11px] leading-4 font-medium text-[var(--theme-text-secondary)]">
                         {selected.format("ddd")}
                       </span>
-                    </span>
+                    </BusJourneyCalendar>
                   </div>
-                  {/* Invisible picker layered over the date text opens the calendar on click. */}
-                  <DatePicker
-                    aria-label="Journey date"
-                    value={selected}
-                    allowClear={false}
-                    inputReadOnly
-                    disabledDate={(d) => d && d.isBefore(today, "day")}
-                    onChange={(d) => d && setDate(d.format("YYYY-MM-DD"))}
-                    className="absolute! inset-0 cursor-pointer opacity-0"
-                  />
                 </div>
                 <div className="flex shrink-0 flex-col items-center gap-1.5">
                   <button type="button" className={pill(isToday)} onClick={() => setDate(today.format("YYYY-MM-DD"))}>

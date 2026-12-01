@@ -5,7 +5,8 @@ import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
 import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
 import { busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { saveRecentBusSearch } from "@/modules/bus/utils/recentBusSearches";
-import { App, DatePicker, Select } from "antd";
+import BusJourneyCalendar from "@/modules/bus/components/BusJourneyCalendar";
+import { App, Select } from "antd";
 import dayjs from "dayjs";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -39,7 +40,6 @@ export default function ResultsSearchBar({ query }) {
   const [fromSearchText, setFromSearchText] = useState("");
   const [toSearchText, setToSearchText] = useState("");
   const selected = dayjs(date);
-  const today = dayjs().startOf("day");
 
   const { data: fromOptions = [], isLoading: fromLoading } = useBusStationSearch(fromSearchText, "from");
   const { data: toOptions = [], isLoading: toLoading } = useBusStationSearch(toSearchText, "to");
@@ -118,19 +118,10 @@ export default function ResultsSearchBar({ query }) {
       </Field>
 
       <Field label="Journey Date" icon={`${RESULTS_IMG}/sb-calendar.svg`} iconSize={[16.69, 18.52]} className="md:col-span-2 lg:col-span-1">
-        <span className="text-base leading-5 font-bold whitespace-nowrap text-black">
+        <BusJourneyCalendar value={selected.format("YYYY-MM-DD")} onChange={setDate} className="cursor-pointer rounded text-left text-base leading-5 font-bold whitespace-nowrap text-black focus-visible:outline-2 focus-visible:outline-offset-2">
           {selected.format("DD")} <span className="text-[#5a6588]">{selected.format("MMM YYYY")}</span>{" "}
           <span className="text-[var(--theme-text-secondary)]">{selected.format("dddd")}</span>
-        </span>
-        <DatePicker
-          aria-label="Journey date"
-          value={selected}
-          allowClear={false}
-          inputReadOnly
-          disabledDate={(d) => d && d.isBefore(today, "day")}
-          onChange={(d) => d && setDate(d.format("YYYY-MM-DD"))}
-          className="absolute! inset-0 cursor-pointer opacity-0"
-        />
+        </BusJourneyCalendar>
       </Field>
 
       <button
