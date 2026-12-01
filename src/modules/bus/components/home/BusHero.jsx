@@ -3,63 +3,25 @@
 import { POPULAR_ROUTES, TRIP_MODES } from "@/modules/bus/data/busHomeData";
 import { useBusSearchStore } from "@/modules/bus/store/busSearch.store";
 import { useBusStationSearch } from "@/modules/bus/hooks/useBusStationSearch";
-import { App, DatePicker, Tooltip, Select } from "antd";
+import { HOME_TABS } from "@/modules/shared/config/homeTabs";
+import Tabs from "@/modules/shared/home/components/hero_section/Tabs";
+import styles from "@/modules/shared/home/components/styles/Hero.module.css";
+import { App, DatePicker, Select } from "antd";
 import dayjs from "dayjs";
 import { busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { getRecentBusSearchesSnapshot, parseRecentBusSearches, saveRecentBusSearch, subscribeToRecentBusSearches } from "@/modules/bus/utils/recentBusSearches";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 const IMG = "/images/bus";
-const mobileFieldLabel = "text-[11px] font-bold tracking-[0.08em] text-gray-500 uppercase md:hidden";
+const fieldLabel = "mb-2 block text-[14px] font-semibold text-[var(--theme-text-primary)] max-[777px]:mb-1.5 max-[777px]:text-[11px] max-[777px]:font-bold max-[777px]:tracking-[0.08em] max-[777px]:text-gray-500 max-[777px]:uppercase";
+const fieldBox = "flex h-[65px] min-w-0 items-center gap-3 rounded border border-gray-300 bg-[var(--theme-white)] px-3 transition-colors focus-within:border-[var(--theme-primary)] max-[777px]:rounded-xl max-[777px]:border-gray-200";
 const emptyRecentSearches = () => "[]";
 
-const SERVICE_TABS = [
-  { key: "hotel", label: "Hotel", icon: `${IMG}/tab-hotel.svg`, size: [43.75, 43.75], href: "/" },
-  { key: "flight", label: "Flight", icon: `${IMG}/tab-flight.svg`, size: [50, 50], comingSoon: true },
-  { key: "bus", label: "Bus", icon: `${IMG}/tab-bus.svg`, size: [50, 50], active: true },
-];
-
-function ServiceTab({ tab }) {
-  const box = `flex size-14 items-center justify-center rounded-xl p-3 md:size-[90px] md:rounded-[10px] md:p-5 ${
-    tab.active
-      ? "bg-[var(--theme-primary)] shadow-[0_4px_3px_#d1d5dc] md:shadow-[2px_5px_7.8px_rgba(0,0,0,0.2)]"
-      : "bg-[var(--theme-white)] shadow-[0_4px_3px_#d1d5dc] md:shadow-[4px_4px_20px_rgba(0,0,0,0.08)]"
-  }`;
-  const inner = (
-    <>
-      <span className={box}>
-        <Image src={tab.icon} alt="" width={tab.size[0]} height={tab.size[1]} className="h-auto max-h-full w-auto max-w-full" />
-      </span>
-      <span className="pt-2 text-[11px] leading-[17px] font-semibold text-[var(--theme-text-primary)] md:hidden">{tab.label}</span>
-    </>
-  );
-  const wrap = "flex flex-col items-center";
-
-  if (tab.active) {
-    return (
-      <span className={wrap} aria-current="page">
-        {inner}
-      </span>
-    );
-  }
-  if (tab.comingSoon) {
-    return (
-      <Tooltip title={<span className="text-xs">Coming Soon 🚀</span>}>
-        <button type="button" disabled aria-label={`${tab.label}, coming soon`} className={`${wrap} cursor-not-allowed`}>
-          {inner}
-        </button>
-      </Tooltip>
-    );
-  }
-  return (
-    <Link href={tab.href} className={`${wrap} transition-transform hover:scale-105`}>
-      {inner}
-    </Link>
-  );
-}
+const SERVICE_TABS = HOME_TABS.map((tab) =>
+  tab.key === "hotel" ? { ...tab, href: "/" } : tab,
+);
 
 function CityField({ label, icon, iconSize, value, onChange, placeholder, type }) {
   const [open, setOpen] = useState(false);
@@ -76,18 +38,13 @@ function CityField({ label, icon, iconSize, value, onChange, placeholder, type }
   const suggestions = [...new Map(options.map((option) => [option.value, option])).values()].slice(0, 5);
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 md:gap-0">
-      <label className={mobileFieldLabel}>
-        {label}
-      </label>
+    <div className="min-w-0">
+      <span className={fieldLabel}>{label}</span>
       <div
-        className="flex h-[65px] min-w-0 items-center gap-3 rounded border-[0.667px] border-[#d1d5dc] bg-[var(--theme-white)] px-4 focus-within:border-[var(--theme-primary)] md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]"
+        className={fieldBox}
       >
         <Image src={icon} alt="" width={iconSize[0]} height={iconSize[1]} className="shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="hidden text-[11px] leading-[16.5px] font-bold tracking-[0.55px] text-[#5a6588] uppercase md:block">
-            {label}
-          </span>
           <Select
             value={value || undefined}
             onChange={onChange}
@@ -113,8 +70,8 @@ function CityField({ label, icon, iconSize, value, onChange, placeholder, type }
             )}
             loading={stations.isLoading}
             notFoundContent={stations.isLoading ? "Loading cities…" : stations.isError ? "Unable to load cities" : showPopular ? "No popular cities available" : search.trim().length < 2 ? "Type at least 2 characters" : "No matching cities"}
-            style={{ width: "100%" }}
-            className="ant-select-no-border font-jost! text-2xl! font-semibold! max-[777px]:text-[17px]! [&_.ant-select-selection-placeholder]:font-medium [&_input]:[font-family:inherit]"
+            variant="borderless"
+            className="w-full font-jost! text-[24px]! font-bold! lg:text-[26px]! max-[777px]:text-[17px]! [&_.ant-select-selection-placeholder]:font-medium [&_input]:[font-family:inherit]"
           />
         </span>
       </div>
@@ -157,7 +114,7 @@ export default function BusHero() {
 
   return (
     <section id="bus-search" className="relative w-full scroll-mt-4 bg-[var(--theme-white)]">
-      <div className="absolute inset-0 overflow-hidden bg-[#d9d9d9] md:relative md:inset-auto md:h-[280px] lg:h-[339px]">
+      <div className={styles.heroBg}>
         <Image
           src={`${IMG}/hero-banner.png`}
           alt="Intercity bus on a highway at sunset"
@@ -168,13 +125,9 @@ export default function BusHero() {
         />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1232px] px-2.5 pt-[87px] pb-9 sm:px-4 md:-mt-20 md:pt-0 md:pb-0 lg:-mt-[92px]">
-        <div className="relative rounded-2xl border-[0.667px] border-[#e5e7eb] bg-[var(--theme-search-bar-background)] px-4 pt-[58px] pb-6 shadow-[0_20px_25px_rgba(0,0,0,0.1),0_8px_10px_rgba(0,0,0,0.1)] md:rounded-xl md:border-0 md:px-6 md:pt-[52px] md:pb-3 md:shadow-none md:drop-shadow-[0_8px_15px_rgba(0,0,0,0.08)]">
-          <div className="absolute -top-12 left-1/2 flex -translate-x-1/2 items-start gap-3 md:gap-[50px]">
-            {SERVICE_TABS.map((tab) => (
-              <ServiceTab key={tab.key} tab={tab} />
-            ))}
-          </div>
+      <div className="relative z-10 mx-auto w-[94%] pt-18 pb-6 min-[700px]:-mt-[170px] min-[700px]:pt-0 md:w-[92%] min-[1000px]:-mt-[17.6vh] lg:w-[94%] xl:-mt-[15.6vh] xl:w-[82%] 2xl:-mt-[13.6vh]">
+        <div className="w-full rounded-2xl border border-gray-200 bg-[#f8f8f8] px-3.5 pt-4 pb-4 shadow-[0_12px_40px_rgba(15,23,42,0.18)] sm:p-5 md:p-6 lg:p-7 xl:p-8">
+          <Tabs tabs={SERVICE_TABS} activeTab="bus" />
 
           <div
             role="radiogroup"
@@ -208,7 +161,7 @@ export default function BusHero() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 items-end gap-3 pt-4 md:items-center md:py-[13px] lg:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_261px_190px]">
+          <div className="grid grid-cols-1 items-end gap-3 pt-4 md:items-center md:py-[13px] min-[1000px]:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_minmax(235px,1fr)_auto] min-[1000px]:items-end min-[1000px]:gap-2 xl:gap-4">
             <CityField
               label="From City"
               icon={`${IMG}/field-search.svg`}
@@ -223,9 +176,9 @@ export default function BusHero() {
               type="button"
               onClick={swap}
               aria-label="Swap origin and destination"
-              className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 lg:my-0"
+              className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 min-[1000px]:mt-0 min-[1000px]:mb-[14px]"
             >
-              <Image src={`${IMG}/swap.svg`} alt="" width={15.15} height={12.15} className="rotate-90 lg:rotate-0" />
+              <Image src={`${IMG}/swap.svg`} alt="" width={15.15} height={12.15} className="rotate-90 min-[1000px]:rotate-0" />
             </button>
 
             <CityField
@@ -238,17 +191,14 @@ export default function BusHero() {
               type="to"
             />
 
-            <div className="flex flex-col gap-2 md:gap-0">
-              <span className={mobileFieldLabel}>Journey Date</span>
-              <div className="flex h-[65px] items-center gap-3 rounded-md border-[0.667px] border-[#d9d9d9] bg-[var(--theme-white)] px-4 md:rounded-xl md:border md:border-[#e2e8f0] md:bg-[rgba(248,250,252,0.5)] md:p-[15px]">
+            <div className="min-w-0">
+              <span className={fieldLabel}>Journey Date</span>
+              <div className={fieldBox}>
                 <div className="relative flex min-w-0 flex-1 items-center gap-3 max-md:gap-5">
                   <Image src={`${IMG}/field-calendar.svg`} alt="" width={16.69} height={18.52} className="shrink-0" />
                   <div className="flex min-w-0 flex-col gap-px">
-                    <span className="hidden text-[11px] leading-[16.5px] font-bold tracking-[0.55px] text-[#5a6588] uppercase md:block">
-                      Journey Date
-                    </span>
                     <span className="flex items-baseline gap-1 whitespace-nowrap">
-                      <span className="font-jost text-[22px] leading-none font-semibold text-[var(--theme-text-primary)]">
+                      <span className="font-jost text-[21px] leading-none font-semibold sm:text-[23px] lg:text-[26px] text-[var(--theme-text-primary)]">
                         {selected.format("DD")}
                       </span>
                       <span className="text-xs leading-4 font-semibold text-[#5a6588]">
@@ -288,7 +238,7 @@ export default function BusHero() {
             <button
               type="button"
               onClick={handleSearch}
-              className="mx-auto mt-1 flex h-[52px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--theme-search-bar-button-background)] px-6 py-3 text-[18px] leading-6 font-bold text-[var(--theme-white)] shadow-[0_10px_15px_rgba(0,0,0,0.1),0_4px_6px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--theme-hover)] max-[777px]:text-[17px] max-[777px]:tracking-wide md:mt-0 md:h-[60px] md:max-w-none md:shadow-[0_10px_15px_-3px_color-mix(in_srgb,var(--theme-search-bar-button-background)_30%,transparent),0_4px_6px_-4px_color-mix(in_srgb,var(--theme-search-bar-button-background)_30%,transparent)] lg:w-[190px] lg:justify-self-end"
+              className="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--theme-search-bar-button-background)] text-[18px] font-bold text-[var(--theme-white)] shadow-lg transition-all hover:scale-[1.02] hover:bg-[var(--theme-hover)] hover:opacity-90 active:scale-[0.98] max-[777px]:mt-1 max-[777px]:text-[17px] max-[777px]:tracking-wide min-[700px]:h-15 min-[1000px]:h-20 min-[1000px]:w-37.5 min-[1205px]:w-42.5 min-[1400px]:h-18.75 min-[1400px]:w-47.5 sm:h-16.25"
             >
               Search
               <Image src={`${IMG}/search-arrow.svg`} alt="" width={13.5} height={13.5} className="max-md:size-4" />

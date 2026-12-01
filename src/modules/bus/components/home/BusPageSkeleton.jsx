@@ -25,14 +25,14 @@ export default function BusPageSkeleton() {
       <span className="sr-only">Loading…</span>
 
       {/* Hero banner */}
-      <div className="h-[220px] w-full animate-pulse bg-[#e2e8f0] sm:h-[280px] lg:h-[339px]" />
+      <div className="h-[220px] w-full animate-pulse bg-[#e2e8f0] min-[700px]:h-[450px] min-[1000px]:h-[40vh]" />
 
       {/* Search card */}
-      <div className="relative z-10 mx-auto -mt-16 w-full max-w-[1232px] px-4 sm:-mt-20 lg:-mt-[92px]">
-        <div className="relative rounded-xl bg-[var(--theme-white)] px-4 pt-12 pb-4 shadow-[0_8px_15px_rgba(0,0,0,0.08)] sm:px-6 sm:pt-[52px]">
-          <div className="absolute -top-8 left-1/2 flex -translate-x-1/2 gap-6 sm:-top-12 sm:gap-[50px]">
+      <div className="relative z-10 mx-auto -mt-[148px] w-[94%] pb-6 min-[700px]:-mt-[170px] md:w-[92%] min-[1000px]:-mt-[17.6vh] lg:w-[94%] xl:-mt-[15.6vh] xl:w-[82%] 2xl:-mt-[13.6vh]">
+        <div className="w-full rounded-2xl border border-gray-200 bg-[#f8f8f8] px-3.5 pt-4 pb-4 shadow-[0_12px_40px_rgba(15,23,42,0.18)] sm:p-5 md:p-6 lg:p-7 xl:p-8">
+          <div className="-mt-12 mb-4 flex justify-center gap-3 pb-2 sm:-mt-14 sm:gap-4 md:-mt-19 md:mb-5 md:gap-10 md:pb-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="size-16 rounded-[10px] bg-[var(--theme-white)] p-2 shadow-[4px_4px_20px_rgba(0,0,0,0.08)] sm:size-[90px]">
+              <div key={i} className="size-14 rounded-xl bg-[var(--theme-white)] p-2 shadow-md sm:size-16 md:size-17">
                 <Bone className="size-full rounded-lg" />
               </div>
             ))}
@@ -44,12 +44,12 @@ export default function BusPageSkeleton() {
             <Bone className="h-5 w-28" />
           </div>
 
-          <div className="grid grid-cols-1 items-center gap-3 py-[13px] lg:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_261px_190px]">
+          <div className="grid grid-cols-1 items-center gap-3 py-[13px] min-[1000px]:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_minmax(235px,1fr)_auto] min-[1000px]:gap-2 xl:gap-4">
             <Bone className="h-[65px] rounded-xl" />
             <Bone className="mx-auto size-9 rounded-full" />
             <Bone className="h-[65px] rounded-xl" />
             <Bone className="h-[65px] rounded-xl" />
-            <Bone className="h-[60px] rounded-xl" />
+            <Bone className="h-13 rounded-xl min-[1000px]:h-20 min-[1000px]:w-37.5 min-[1205px]:w-42.5 min-[1400px]:h-18.75 min-[1400px]:w-47.5 sm:h-16.25" />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-[#f1f5f9] pt-4">
