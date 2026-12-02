@@ -11,5 +11,5 @@ export async function fetchBusPopularRoutes(onward, signal) {
     throw new Error("Invalid response from bus popular routes API.");
   }
 
-  return [...routes].sort((first, second) => first.sortOrder - second.sortOrder);
+  return [...routes].sort((first, second) => first.sortOrder - second.sortOrder); 
 }
