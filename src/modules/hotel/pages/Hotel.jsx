@@ -524,7 +524,7 @@ const handleSortChange = useCallback((value) => {
   if (!mounted) {
     return (
       <div className="min-h-screen">
-        <BookingWebsiteLoader />
+        {cms ? <CMSContentRenderer cms={cms} /> : <BookingWebsiteLoader />}
       </div>
     );
   }

@@ -1,17 +1,9 @@
-import {
-  buildHotelDescription,
-  buildHotelKeywords,
-  buildHotelTitle,
-} from "@/modules/cms/seo/cmsDynamicSeo";
-import { buildCmsMetadata } from "@/modules/cms/seo/cmsSeo";
-import { fetchCityCms } from "@/modules/cms/services/cmsFetch";
+import { fetchHotelRouteCms } from "@/modules/cms/services/cmsFetch";
 import HotelContent from "@/modules/hotel/pages/Hotel";
 import { searchDestinationServer } from "@/modules/hotel/services/search.server";
 import dayjs from "dayjs";
-import { redirectIfCmsMoved } from "@/modules/cms/services/cmsRedirect";
-import { buildRequestedPath } from "@/modules/cms/utils/redirectPath";
 import { notFound } from "next/navigation";
-import { buildPageTitle, getSiteUrl } from "@/modules/cms/utils/seoUrl";
+import { getSiteUrl } from "@/modules/cms/utils/seoUrl";
 
 const formatCityName = (value = "") => {
   return (
@@ -47,98 +39,14 @@ const getCoordinates = (place = {}) => {
   return { lat: latitude, long: longitude };
 };
 
-export async function generateMetadata({ params, searchParams }) {
-  const { slug } = await params;
-  const query = await searchParams;
-
-  const preview = query?.preview === "true";
-
-  const cms = await fetchCityCms(slug, preview);
-
-  if (cms) {
-    const metadata = buildCmsMetadata(cms);
-
-    if (preview) {
-      metadata.robots = {
-        index: false,
-        follow: false,
-        googleBot: {
-          index: false,
-          follow: false,
-        },
-      };
-    }
-
-    return metadata;
-  }
-
+export default async function CmsHotelListing({ cms, city, path }) {
   const siteUrl = getSiteUrl();
-  const cityName = formatCityName(slug) || "Hotels";
-  const canonical = `${siteUrl}/hotels/${slug}`;
-
-  return {
-    metadataBase: new URL(siteUrl),
-    // Title already ends with "| Destinoway"; bypass the root template.
-    title: buildPageTitle(buildHotelTitle(cityName)),
-    description: buildHotelDescription(cityName),
-    keywords: buildHotelKeywords(cityName),
-    alternates: {
-      canonical,
-    },
-
-    robots: {
-      index: false,
-      follow: false,
-      nocache: true,
-
-      googleBot: {
-        index: false,
-        follow: false,
-        noimageindex: true,
-        "max-image-preview": "none",
-        "max-snippet": -1,
-      },
-    },
-
-    authors: [
-      {
-        name: "Destinoway",
-      },
-    ],
-
-    creator: "Destinoway",
-    publisher: "Destinoway",
-
-    openGraph: {
-      title: buildHotelTitle(cityName),
-      description: buildHotelDescription(cityName),
-      url: canonical,
-      siteName: "Destinoway",
-      type: "website",
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title: buildHotelTitle(cityName),
-      description: buildHotelDescription(cityName),
-    },
-  };
-}
-
-export default async function Page({ params, searchParams }) {
-  const { slug } = await params;
-  const query = await searchParams;
-  const preview = query?.preview === "true";
-  const siteUrl = getSiteUrl();
-  const cms = await fetchCityCms(slug, preview);
-
-  if (!cms) {
-    await redirectIfCmsMoved(buildRequestedPath("hotels", slug));
-  }
-
-  let cityName = formatCityName(slug);
+  let cityName = formatCityName(city);
   let cityData = null;
-  const cityMeta = cms?.data?.cityMeta || {};
+  const listingCity = cms.entityType === "hotelListing" && !cms.data?.cityMeta
+    ? await fetchHotelRouteCms(city, "hotelCity")
+    : null;
+  const cityMeta = cms.data?.cityMeta || listingCity?.data?.cityMeta || {};
   const cmsCityName = cityMeta?.destination || cityName;
   const cmsCoordinates = getCoordinates(cityMeta);
   let matchedCity = null;
@@ -163,7 +71,6 @@ export default async function Page({ params, searchParams }) {
       cityDestinations.find(
         (item) => normalizePlaceName(item?.city || item?.name) === expectedName,
       ) ||
-      cityDestinations[0] ||
       null;
   }
 
@@ -250,15 +157,15 @@ export default async function Page({ params, searchParams }) {
             "@type": "ListItem",
             position: 3,
             name: cityName,
-            item: `${siteUrl}/hotels/${slug}`,
+            item: `${siteUrl}${path}`,
           },
         ],
       },
 
       {
         "@type": "CollectionPage",
-        name: `Hotels in ${cityName}`,
-        url: `${siteUrl}/hotels/${slug}`,
+        name: cms.title || `Hotels in ${cityName}`,
+        url: `${siteUrl}${path}`,
         description:
           cms?.metaDescription ||
           `Find hotels in ${cityName} with best prices on Destinoway.`,

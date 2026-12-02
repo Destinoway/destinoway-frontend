@@ -45,6 +45,9 @@ const nextConfig = {
         protocol: "https",
         hostname: "dc706kweo6g1.cloudfront.net",
       },
+      ...(process.env.NEXT_PUBLIC_CLOUDFRONT_HOST
+        ? [{ protocol: "https", hostname: process.env.NEXT_PUBLIC_CLOUDFRONT_HOST }]
+        : []),
       {
         protocol: "https",
         hostname: "images.unsplash.com",
