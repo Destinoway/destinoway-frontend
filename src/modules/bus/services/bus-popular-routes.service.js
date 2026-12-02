@@ -13,3 +13,4 @@ export async function fetchBusPopularRoutes(onward, signal) {
 
   return [...routes].sort((first, second) => first.sortOrder - second.sortOrder);
 }
+ 
