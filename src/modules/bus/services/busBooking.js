@@ -1,6 +1,7 @@
 import { api } from "@/services/axios";
 
 const timeout = 15000;
+const jsonConfig = { timeout, headers: { "Content-Type": "application/json" } };
 
 function readData({ data }) {
   if (data?.success !== true || !data.data) {
@@ -10,12 +11,32 @@ function readData({ data }) {
 }
 
 export async function createBusItinerary(payload) {
-  const itinerary = readData(await api.post("/bus/travel-itinerary", payload, { timeout }));
+  const itinerary = readData(await api.post("/bus/travel-itinerary", payload, jsonConfig));
   if (!itinerary.bookingId) throw new Error("Missing bus booking reference.");
   return itinerary;
 }
 
 const paymentPath = (bookingId) => `/bus/payments/${encodeURIComponent(bookingId)}`;
+
+export async function fetchBusLandingCoupons({ signal } = {}) {
+  const { data } = await api.get("/couponCode/get-all-giftCard", {
+    params: { module: "bus" },
+    signal,
+    timeout,
+  });
+  if (data?.success === false || !Array.isArray(data?.data?.coupons)) {
+    throw new Error(data?.message || "Unable to load bus offers.");
+  }
+  return data.data.coupons;
+}
+
+export async function fetchBusPaymentCoupons(bookingId, { signal } = {}) {
+  return readData(await api.get(`${paymentPath(bookingId)}/coupons`, { signal, timeout }));
+}
+
+export async function updateBusPaymentCoupon(bookingId, couponCode) {
+  return readData(await api.put(`${paymentPath(bookingId)}/coupon`, { couponCode }, jsonConfig));
+}
 
 export async function createBusPaymentOrder(bookingId) {
   const { checkout } = readData(await api.post(`${paymentPath(bookingId)}/order`, undefined, { timeout }));

@@ -1,15 +1,23 @@
 "use client";
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
-import { canReconcileBusBooking, createBusPaymentOrder, fetchBusPaymentStatus, reconcileBusPayment, verifyBusPayment } from "@/modules/bus/services/busBooking";
+import {
+  canReconcileBusBooking,
+  createBusPaymentOrder,
+  fetchBusPaymentCoupons,
+  fetchBusPaymentStatus,
+  reconcileBusPayment,
+  updateBusPaymentCoupon,
+  verifyBusPayment,
+} from "@/modules/bus/services/busBooking";
 import { loadRazorpay } from "@/modules/payments/utils/loadRazorpay";
 import { busBookingHrefFromParams, busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { CheckCircleFilled, ClockCircleOutlined, InfoCircleFilled } from "@ant-design/icons";
-import { App } from "antd";
+import { App, Button, Input } from "antd";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
 import {
   TripSummary,
@@ -18,6 +26,17 @@ import {
   writeBookingSession,
 } from "../booking/bookingShared";
 const IMG = "/images/bus/payment";
+
+function couponPatch(data) {
+  const patch = {};
+  const pricing = { ...data.pricing, ...data };
+  for (const field of ["seatFareBeforeCoupon", "couponDiscount", "appliedCoupon", "amount", "currency", "couponLocked"]) {
+    if (pricing[field] !== undefined) patch[field] = pricing[field];
+  }
+  const offers = data.availableCoupons ?? data.availableOffers ?? data.coupons;
+  if (Array.isArray(offers)) patch.availableCoupons = offers;
+  return patch;
+}
 
 function formatAmount(amount, currency) {
   if (!Number.isFinite(amount) || !/^[A-Z]{3}$/.test(currency)) return "Fare shown in checkout";
@@ -66,10 +85,71 @@ export default function BusPayment({ params }) {
   );
   const active = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
   const router = useRouter();
   const [result, setResult] = useState(null);
   const ownerId = isAuthenticated ? session.user.id : null;
-  const showResult = result && saved?.checkoutOwner === ownerId;
+  const isOwner = isAuthenticated && saved?.checkoutOwner === ownerId;
+  const showResult = result && isOwner;
+  const hasBookingItinerary = Boolean(saved?.itinerary?.bookingId);
+  const legacyPayments = Object.entries(saved?.itineraries ?? {});
+  const [legacySeatKey, legacyItinerary] = legacyPayments.length === 1 ? legacyPayments[0] : [];
+  const couponSeatKey = hasBookingItinerary ? undefined : legacySeatKey;
+  const couponItinerary = hasBookingItinerary ? saved.itinerary : legacyItinerary;
+  const couponBookingId = couponItinerary?.bookingId;
+  const couponLocked = Boolean(couponItinerary?.checkout || couponItinerary?.couponLocked || couponItinerary?.state !== "ready");
+
+  const saveProgress = useCallback((seatKey, patch) => {
+    const current = readBookingSession(params);
+    if (!current || current.checkoutOwner !== ownerId) {
+      throw new Error("Could not restore your payment progress.");
+    }
+    const next = writeBookingSession(params, hasBookingItinerary ? {
+      itinerary: { ...current.itinerary, ...patch },
+    } : {
+      itineraries: {
+        ...current.itineraries,
+        [seatKey]: { ...current.itineraries[seatKey], ...patch },
+      },
+    });
+    if (!next) throw new Error("Could not save your payment progress.");
+    setSaved(next);
+  }, [params, hasBookingItinerary, ownerId]);
+
+  useEffect(() => {
+    if (!isOwner || !couponBookingId) return;
+    const controller = new AbortController();
+    let started = false;
+
+    async function refresh() {
+      if (controller.signal.aborted || active.current) return;
+      started = true;
+      active.current = true;
+      setCouponBusy(true);
+      try {
+        const data = await fetchBusPaymentCoupons(couponBookingId, { signal: controller.signal });
+        if (!controller.signal.aborted) saveProgress(couponSeatKey, couponPatch(data));
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          message.error(error.response?.data?.message || "Could not refresh bus offers.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          started = false;
+          active.current = false;
+          setCouponBusy(false);
+        }
+      }
+    }
+
+    void Promise.resolve().then(refresh);
+    return () => {
+      controller.abort();
+      if (started) active.current = false;
+    };
+  }, [couponBookingId, couponSeatKey, isOwner, message, refreshCount, saveProgress]);
 
   useEffect(() => {
     if (!showResult) return;
@@ -133,36 +213,36 @@ export default function BusPayment({ params }) {
     );
   }
 
-  const hasBookingItinerary = Boolean(saved.itinerary?.bookingId);
   const payments = hasBookingItinerary
     ? [{ label: `${seats.length === 1 ? "Seat" : "Seats"} ${seats.map((seat) => seat.id).join(", ")}`, itinerary: saved.itinerary }]
     : seats.map((seat) => ({ seatKey: seat.key, label: `Seat ${seat.id}`, itinerary: saved.itineraries[seat.key] }));
-  const currencies = new Set(payments.map(({ itinerary }) => itinerary?.currency));
-  const hasTotal = currencies.size === 1 && payments.every(({ itinerary }) => Number.isFinite(itinerary?.amount));
+  const fares = payments.map(({ itinerary }) => couponPatch(itinerary ?? {}));
+  const currencies = new Set(fares.map(({ currency }) => currency));
+  const hasTotal = currencies.size === 1 && fares.every(({ amount }) => Number.isFinite(amount));
   const total = hasTotal
-    ? formatAmount(payments.reduce((sum, { itinerary }) => sum + itinerary.amount, 0), payments[0].itinerary.currency)
+    ? formatAmount(fares.reduce((sum, { amount }) => sum + amount, 0), fares[0].currency ?? "INR")
     : "Unavailable";
   const singlePayment = payments.length === 1 ? payments[0] : null;
   const canPay = singlePayment?.itinerary?.state === "ready";
-  const isOwner = isAuthenticated && saved.checkoutOwner === session.user.id;
   const lead = saved.passengers?.[0];
   const contact = saved.contact;
 
-  const saveProgress = (seatKey, patch) => {
-    const current = readBookingSession(params);
-    if (!current || current.checkoutOwner !== session.user.id) {
-      throw new Error("Could not restore your payment progress.");
+  const changeCoupon = async (code) => {
+    if (!isOwner || !couponBookingId || couponLocked || active.current) return;
+    const normalizedCode = code === null ? null : code.trim().toUpperCase();
+    if (normalizedCode === "") return;
+    active.current = true;
+    setCouponBusy(true);
+    try {
+      const data = await updateBusPaymentCoupon(couponBookingId, normalizedCode);
+      saveProgress(couponSeatKey, couponPatch(data));
+      setCouponCode("");
+    } catch (error) {
+      message.error(error.response?.data?.message || error.message || "Could not update the coupon.");
+    } finally {
+      active.current = false;
+      setCouponBusy(false);
     }
-    const next = writeBookingSession(params, hasBookingItinerary ? {
-      itinerary: { ...current.itinerary, ...patch },
-    } : {
-      itineraries: {
-        ...current.itineraries,
-        [seatKey]: { ...current.itineraries[seatKey], ...patch },
-      },
-    });
-    if (!next) throw new Error("Could not save your payment progress.");
-    setSaved(next);
   };
 
   const saveStatus = (seatKey, { supplierStatus, paymentStatus }) =>
@@ -211,6 +291,11 @@ export default function BusPayment({ params }) {
       setBusy(false);
     }
   };
+
+  const pricing = couponPatch(couponItinerary ?? {});
+  const appliedCode = typeof pricing.appliedCoupon === "string" ? pricing.appliedCoupon : pricing.appliedCoupon?.code;
+  const offers = pricing.availableCoupons ?? [];
+  const couponControlsDisabled = busy || couponBusy || couponLocked;
 
   return (
     <div className="relative min-h-screen bg-[var(--theme-website-background)] px-4 pb-16">
@@ -277,7 +362,7 @@ export default function BusPayment({ params }) {
                         </div>
                         <button
                           type="button"
-                          disabled={busy}
+                          disabled={busy || couponBusy}
                           onClick={() => runPayment(singlePayment.seatKey, singlePayment.itinerary, true)}
                           className="flex items-center justify-center gap-2 rounded-xl bg-[var(--theme-primary)] px-8 py-4 text-sm font-bold text-[var(--theme-white)] shadow-sm disabled:opacity-50"
                         >
@@ -305,7 +390,7 @@ export default function BusPayment({ params }) {
                         {itinerary?.bookingId && itinerary.state !== "confirmed" && itinerary.paymentStatus !== "refunded" && (
                           <button
                             type="button"
-                            disabled={busy}
+                            disabled={busy || couponBusy}
                             onClick={() => runPayment(seatKey, itinerary, false)}
                             className="font-semibold text-[var(--theme-text-primary)] underline disabled:opacity-50"
                           >
@@ -322,7 +407,8 @@ export default function BusPayment({ params }) {
             </section>
           </div>
           {isOwner && (
-            <aside className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
+            <aside className="flex min-w-0 flex-col gap-6" aria-label="Fare details and offers">
+              <section className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="bus-price-details" className="text-xl font-bold text-[var(--theme-text-primary)]">Price Details</h2>
                 <span className="rounded-full bg-[#eff4ff] px-2 py-1 text-[11px] text-[#45464f]">
@@ -330,17 +416,78 @@ export default function BusPayment({ params }) {
                 </span>
               </div>
               <dl className="mt-4 space-y-3 text-sm text-[#45464f]">
-                {payments.map(({ seatKey, label, itinerary }) => (
+                {singlePayment ? (
+                  <>
+                    <div className="flex justify-between gap-3">
+                      <dt>Original Seat Fare</dt>
+                      <dd>{formatAmount(pricing.seatFareBeforeCoupon ?? pricing.amount, pricing.currency ?? "INR")}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Coupon Discount{appliedCode && ` (${appliedCode})`}</dt>
+                      <dd>{formatAmount(pricing.couponDiscount ? -pricing.couponDiscount : 0, pricing.currency ?? "INR")}</dd>
+                    </div>
+                  </>
+                ) : payments.map(({ seatKey, label, itinerary }) => (
                   <div key={seatKey ?? label} className="flex justify-between gap-3">
                     <dt>{label}</dt>
                     <dd>{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
                   </div>
                 ))}
                 <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
-                  <dt>Total Amount</dt>
+                  <dt>Total Payable</dt>
                   <dd>{total}</dd>
                 </div>
               </dl>
+              </section>
+              {couponBookingId && (
+                <section aria-labelledby="bus-payment-offers" className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="bus-payment-offers" className="text-lg font-semibold">Offers &amp; Promo Code</h2>
+                    <Button type="link" disabled={busy || couponBusy} onClick={() => setRefreshCount((count) => count + 1)}>
+                      Refresh offers
+                    </Button>
+                  </div>
+                  <form className="mt-3 flex gap-2" onSubmit={(event) => {
+                    event.preventDefault();
+                    void changeCoupon(couponCode);
+                  }}>
+                    <Input
+                      aria-label="Promo code"
+                      placeholder="Enter promo code"
+                      value={couponCode}
+                      disabled={couponControlsDisabled}
+                      onChange={(event) => setCouponCode(event.target.value)}
+                    />
+                    <Button type="primary" htmlType="submit" disabled={couponControlsDisabled || !couponCode.trim()}>Apply</Button>
+                  </form>
+                  {appliedCode && (
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <span className="break-all text-sm font-semibold">{appliedCode} applied</span>
+                      <Button type="link" danger disabled={couponControlsDisabled} onClick={() => changeCoupon(null)}>Remove</Button>
+                    </div>
+                  )}
+                  {couponBusy && <p role="status" className="mt-3 text-sm">Updating offers…</p>}
+                  {couponLocked && <p className="mt-3 text-sm">Promo code changes are locked for this checkout.</p>}
+                  {offers.length > 0 && (
+                    <ul className="mt-3 divide-y divide-[#e2e8f0]">
+                      {offers.map((offer) => {
+                        const code = typeof offer === "string" ? offer : offer?.code;
+                        if (!code) return null;
+                        return (
+                          <li key={code} className="flex items-center justify-between gap-3 py-2 text-sm">
+                            <span className="min-w-0 break-words">
+                              <strong>{code}</strong>{offer.title && ` · ${offer.title}`}
+                            </span>
+                            <Button disabled={couponControlsDisabled || code === appliedCode} onClick={() => changeCoupon(code)}>
+                              {code === appliedCode ? "Applied" : "Select"}
+                            </Button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              )}
             </aside>
           )}
         </div>

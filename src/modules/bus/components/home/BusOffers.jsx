@@ -1,10 +1,11 @@
 "use client";
 
-import { OFFER_FILTERS, OFFERS } from "@/modules/bus/data/busHomeData";
+import { fetchBusLandingCoupons } from "@/modules/bus/services/busBooking";
+import { useQuery } from "@tanstack/react-query";
 import { App } from "antd";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 const ARROW_MASK = "url(/images/bus/offer-arrow-mask.png)";
 
@@ -34,54 +35,39 @@ function ArrowButton({ direction, onClick }) {
 }
 
 function OfferCard({ offer, onCopy }) {
+  const discount = offer.discountType === "percent"
+    ? `${offer.discountValue}% off`
+    : `₹${offer.discountValue} off`;
+  const endDate = new Date(offer.validity?.endDate ?? NaN);
   return (
     <article
-      className="relative flex h-[198px] w-[280px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border p-[17px] drop-shadow-[1px_2px_5.35px_rgba(0,0,0,0.1)] md:w-auto md:min-w-[260px] md:flex-1"
-      style={{ backgroundImage: offer.gradient, borderColor: offer.border }}
+      className="flex w-[280px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#e2e8f0] bg-[var(--theme-white)]"
     >
-      {offer.shadows.map((s) => (
+      {offer.image && (
         <Image
-          key={s.src}
-          src={s.src}
+          src={offer.image}
           alt=""
-          width={s.style.width}
-          height={s.style.height}
-          className="pointer-events-none absolute"
-          style={s.style}
+          width={280}
+          height={112}
+          unoptimized
+          className="h-28 w-full object-cover"
         />
-      ))}
-      <Image
-        src={offer.art.src}
-        alt=""
-        width={offer.art.w}
-        height={offer.art.h}
-        sizes="200px"
-        className="pointer-events-none absolute object-cover"
-        style={offer.art.style}
-      />
-
-      <div className="relative flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <span
-            className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] leading-[16.5px] font-bold tracking-[0.275px] text-[var(--theme-white)] uppercase"
-            style={{ backgroundColor: offer.tagBg }}
-          >
-            {offer.tagIcon && <Image src={offer.tagIcon} alt="" width={11} height={10.5} />}
-            {offer.tag}
-          </span>
-          <span className="text-[11px] leading-[16.5px] font-medium text-[#64748b]">{offer.validTill}</span>
-        </div>
-        <h3 className="pt-1 text-base leading-[22px] font-bold text-[var(--theme-text-primary)]">{offer.title}</h3>
-        <p className="max-w-[230px] text-xs leading-4 text-[#475569]">{offer.text}</p>
-      </div>
-
-      <div className="relative w-fit border-t pt-[13px]" style={{ borderColor: offer.divider }}>
+      )}
+      <div className="flex flex-1 flex-col items-start gap-2 p-4">
+        <h3 className="font-bold text-[var(--theme-text-primary)]">{offer.title}</h3>
+        <p className="text-sm text-[#475569]">
+          {discount}{offer.maxDiscountAmount > 0 && ` · Up to ₹${offer.maxDiscountAmount}`}
+        </p>
+        {Number.isFinite(endDate.getTime()) && (
+          <p className="text-xs text-[#64748b]">
+            Valid until {endDate.toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => onCopy(offer.code)}
           title="Copy code"
-          className="cursor-pointer rounded border border-dashed bg-[var(--theme-white)] px-[11px] py-[5px] font-mono text-[11px] leading-4 font-semibold tracking-[0.6px] text-[var(--theme-text-primary)] sm:text-xs"
-          style={{ borderColor: offer.codeBorder }}
+          className="mt-auto cursor-pointer rounded border border-dashed px-3 py-1 font-mono text-xs font-semibold"
         >
           {offer.code}
         </button>
@@ -92,10 +78,11 @@ function OfferCard({ offer, onCopy }) {
 
 export default function BusOffers() {
   const { message } = App.useApp();
-  const [filter, setFilter] = useState("all");
   const trackRef = useRef(null);
-
-  const visible = filter === "all" ? OFFERS : OFFERS.filter((o) => o.category === filter);
+  const { data: offers = [], isPending, isError } = useQuery({
+    queryKey: ["bus-landing-coupons"],
+    queryFn: fetchBusLandingCoupons,
+  });
 
   const scroll = (dir) => {
     const el = trackRef.current;
@@ -127,25 +114,16 @@ export default function BusOffers() {
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-            {OFFER_FILTERS.map((f) => {
-              const active = filter === f.key;
-              return (
+            {["Primo", "Bank/UPI"].map((label) => (
                 <button
-                  key={f.key}
+                  key={label}
                   type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(f.key)}
-                  className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-[15px] py-[7px] text-xs leading-4 whitespace-nowrap ${
-                    active
-                      ? "bg-[var(--theme-primary)] font-bold text-[var(--theme-white)]"
-                      : "border border-[#e2e8f0] bg-[var(--theme-white)] font-semibold text-[#334155] hover:border-[var(--theme-primary)]"
-                  }`}
+                  disabled
+                  className="shrink-0 rounded-full border border-[#e2e8f0] px-4 py-2 text-xs font-semibold text-[#475569]"
                 >
-                  {f.icon && <Image src={f.icon} alt="" width={13.42} height={11.08} />}
-                  {f.label}
+                  {label}
                 </button>
-              );
-            })}
+            ))}
             <Link
               href="/gift-cards"
               className="shrink-0 pl-2 text-xs leading-4 font-bold whitespace-nowrap text-[#d32f2f] hover:underline"
@@ -156,16 +134,19 @@ export default function BusOffers() {
         </div>
 
         <div className="relative">
-          <ArrowButton direction="prev" onClick={() => scroll(-1)} />
+          {offers.length > 0 && <ArrowButton direction="prev" onClick={() => scroll(-1)} />}
           <div
             ref={trackRef}
             className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
           >
-            {visible.map((offer) => (
-              <OfferCard key={offer.id} offer={offer} onCopy={copyCode} />
+            {isPending && <p role="status">Loading bus offers…</p>}
+            {isError && !offers.length && <p role="status">Unable to load bus offers.</p>}
+            {!isPending && !isError && !offers.length && <p>No bus offers available.</p>}
+            {offers.map((offer) => (
+              <OfferCard key={offer._id ?? offer.code} offer={offer} onCopy={copyCode} />
             ))}
           </div>
-          <ArrowButton direction="next" onClick={() => scroll(1)} />
+          {offers.length > 0 && <ArrowButton direction="next" onClick={() => scroll(1)} />}
         </div>
       </div>
     </section>
