@@ -19,7 +19,7 @@ export default function ImageContentBlock({ data }) {
             {data?.image && (
               <div className="w-full overflow-hidden rounded-[18px] sm:rounded-[22px] lg:rounded-3xl">
                 <Image
-                  src={encodeURI(data.image)}
+                  src={data.image}
                   alt={data?.imageAlt || data?.title || ""}
                   width={1200}
                   height={700}

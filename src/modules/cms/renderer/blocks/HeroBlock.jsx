@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function HeroBlock({ data, titleAs: TitleTag = "h2" }) {
   if (!data) return null;
 
-  const imageUrl = data?.image ? encodeURI(data.image) : null;
+  const imageUrl = data?.image ? data.image : null;
 
   const buttonLink = data?.buttonLink?.startsWith("/")
     ? data.buttonLink
