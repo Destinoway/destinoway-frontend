@@ -1,11 +1,12 @@
 "use client";
 
+import { getCmsFaqItems } from "@/modules/cms/utils/getCmsFaqItems";
 import SectionHeading from "@/components/common/SectionHeading";
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import { Collapse } from "antd";
 
 export default function FAQSection({ data }) {
-  const faqItems = data?.items || [];
+  const faqItems = getCmsFaqItems(data);
 
   if (!faqItems.length) return null;
   return (

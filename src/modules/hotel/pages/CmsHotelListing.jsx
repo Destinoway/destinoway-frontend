@@ -1,3 +1,4 @@
+import { getCmsFaqItems } from "@/modules/cms/utils/getCmsFaqItems";
 import HotelContent from "@/modules/hotel/pages/Hotel";
 import { resolveCmsHotelSearchServer } from "@/modules/hotel/services/cmsHotelSearch.server";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ export default async function CmsHotelListing({ cms, city, path }) {
   };
 
   const faqBlock = cms?.data?.blocks?.find((block) => block?.type === "faq");
-  let faqItems = faqBlock?.data?.items || faqBlock?.data?.faqs || [];
+  let faqItems = getCmsFaqItems(faqBlock?.data);
 
   if (!faqItems.length) {
     faqItems = [

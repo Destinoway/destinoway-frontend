@@ -22,7 +22,7 @@ export default function HeroBlock({ data, titleAs: TitleTag = "h2" }) {
                 rgba(15,23,42,.45),
                 rgba(15,23,42,.55)
               ),
-              url(${imageUrl})
+              url(${JSON.stringify(imageUrl)})
             `
             : "linear-gradient(135deg,#0f172a,#1e293b)",
         }}
