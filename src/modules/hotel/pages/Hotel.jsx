@@ -1,6 +1,6 @@
 "use client";
 
-import BookingWebsiteLoader from "@/components/common/loder/BookingWebsiteLoader";
+import HotelContentLoader from "@/components/common/loder/HotelContentLoader";
 import useIsMobile from "@/hooks/useIsMobile";
 import CMSContentRenderer from "@/modules/cms/renderer/CMSContentRenderer";
 import { CloseCircleOutlined, CloseOutlined } from "@ant-design/icons";
@@ -507,6 +507,7 @@ const handleSortChange = useCallback((value) => {
   // and let the static fallback render instead.
   const activeCms = useMemo(() => {
     if (!cms) return null;
+    if (!mounted) return cms;
 
     const cmsCity = getCitySlug(cms?.data?.cityMeta?.destination);
     if (!cmsCity) return cms;
@@ -519,15 +520,7 @@ const handleSortChange = useCallback((value) => {
     if (!searchedCity) return cms;
 
     return searchedCity === cmsCity || searchedCity === cms?.slug ? cms : null;
-  }, [cms, appliedSearchData]);
-
-  if (!mounted) {
-    return (
-      <div className="min-h-screen">
-        {cms ? <CMSContentRenderer cms={cms} /> : <BookingWebsiteLoader />}
-      </div>
-    );
-  }
+  }, [cms, appliedSearchData, mounted]);
 
   return (
     <>
@@ -550,12 +543,21 @@ const handleSortChange = useCallback((value) => {
         />
       ) : (
         <div className="background-color-bg">
-          <SearchBar searchData={draftSearchData} onSearch={handleSearch} />
+          {mounted ? (
+            <SearchBar onSearch={handleSearch} />
+          ) : (
+            <div className="navbar-background-color h-16 px-4 py-3 min-[778px]:h-36.5 min-[778px]:py-5">
+              <div
+                aria-hidden="true"
+                className="mx-auto h-10 max-w-312.5 animate-pulse rounded bg-[#f5f7f9] min-[778px]:h-20.75"
+              />
+            </div>
+          )}
 
-          <div className="relative mx-auto -mt-9.75 flex max-w-7xl gap-4 p-3 md:flex-nowrap">
+          <div className="relative mx-auto flex max-w-7xl gap-4 p-3 min-[778px]:-mt-9.75">
             <div
               ref={sidebarRef}
-              className={`sticky top-30 h-[calc(100vh-132px)] min-h-105 w-full shrink-0 sm:w-64 md:w-72 ${
+              className={`sticky top-30 hidden h-[calc(100vh-132px)] min-h-105 w-72 shrink-0 min-[778px]:block ${
                 sidebarZ0 ? "z-0" : "z-20!"
               }`}
             >
@@ -572,7 +574,7 @@ const handleSortChange = useCallback((value) => {
               {/* SORT BAR */}
 
               <div
-                className={`sticky top-30 ${
+                className={`sticky top-30 hidden min-[778px]:block ${
                   sidebarZ0 ? "-z-10!" : "z-20!"
                 } `}
               >
@@ -620,14 +622,18 @@ const handleSortChange = useCallback((value) => {
               )}
 
               <div id="hotel-list-section" ref={hotelListRef} className="pt-3">
-                <HotelList
-                  searchData={appliedSearchData}
-                  filters={filters}
-                  sort={sort}
-                  onHotelsChange={setHotelsForMap}
-                  onLoadingChange={setHotelsLoading}
-                  onResultChange={setHasHotels}
-                />
+                {mounted ? (
+                  <HotelList
+                    searchData={appliedSearchData}
+                    filters={filters}
+                    sort={sort}
+                    onHotelsChange={setHotelsForMap}
+                    onLoadingChange={setHotelsLoading}
+                    onResultChange={setHasHotels}
+                  />
+                ) : (
+                  <HotelContentLoader />
+                )}
               </div>
 
               <div className="relative">
