@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import CMSContentRenderer from "@/modules/cms/renderer/CMSContentRenderer";
 import HotelContent from "@/modules/hotel/pages/Hotel";
 import HotelDetails from "@/modules/hotel/pages/hotelDetails";
-import { searchDestinationApi } from "@/modules/hotel/services/search.api";
+import { slugify } from "@/utils/slug/slugify";
+import { getPreviewCitySearch } from "./getPreviewCitySearch";
 import { resolveCmsHotelSearch } from "@/modules/hotel/utils/resolveCmsHotelSearch";
 
 const adminOrigins = new Set([
@@ -57,23 +58,27 @@ function cleanDraft(draft) {
 
 function ListingPreview({ cms }) {
   const [search, setSearch] = useState(undefined);
-  const city = cms.entityType === "hotelListing"
-    ? cms.data.citySlug
-    : cms.slug || cms.data.cityMeta?.destination;
+  const city = slugify(String(cms.entityType === "hotelListing"
+    ? cms.data.citySlug ?? ""
+    : cms.slug || cms.data.cityMeta?.destination || "").split(",")[0]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    resolveCmsHotelSearch({
-      city,
-      cityMeta: cms.data.cityMeta || {},
-      searchDestination: searchDestinationApi,
-      signal: controller.signal,
-    }).then((result) => {
-      if (!controller.signal.aborted) setSearch(result);
-    }).catch(() => {
-      if (!controller.signal.aborted) setSearch(null);
-    });
-    return () => controller.abort();
+    let active = true;
+    async function loadSearch() {
+      try {
+        const draftSearch = await resolveCmsHotelSearch({
+          city,
+          cityMeta: cms.data.cityMeta || {},
+          searchDestination: async () => [],
+        });
+        const result = draftSearch || await getPreviewCitySearch(city);
+        if (active) setSearch(result);
+      } catch {
+        if (active) setSearch(null);
+      }
+    }
+    loadSearch();
+    return () => { active = false; };
   }, [city, cms]);
 
   if (search === undefined) return <p className="p-6" role="status">Loading hotel listings…</p>;

@@ -1,19 +1,14 @@
-import { fetchHotelRouteCms } from "@/modules/cms/services/cmsFetch";
 import HotelContent from "@/modules/hotel/pages/Hotel";
-import { searchDestinationServer } from "@/modules/hotel/services/search.server";
-import { resolveCmsHotelSearch } from "@/modules/hotel/utils/resolveCmsHotelSearch";
+import { resolveCmsHotelSearchServer } from "@/modules/hotel/services/cmsHotelSearch.server";
 import { notFound } from "next/navigation";
 import { getSiteUrl } from "@/modules/cms/utils/seoUrl";
 
 export default async function CmsHotelListing({ cms, city, path }) {
   const siteUrl = getSiteUrl();
-  const listingCity = cms.entityType === "hotelListing" && !cms.data?.cityMeta
-    ? await fetchHotelRouteCms(city, "hotelCity")
-    : null;
-  const search = await resolveCmsHotelSearch({
+  const search = await resolveCmsHotelSearchServer({
     city,
-    cityMeta: cms.data?.cityMeta || listingCity?.data?.cityMeta || {},
-    searchDestination: searchDestinationServer,
+    cityMeta: cms.data?.cityMeta,
+    usePublishedCity: cms.entityType === "hotelListing",
   });
   if (!search) notFound();
   const { cityName, cityData, initialSearchData } = search;
