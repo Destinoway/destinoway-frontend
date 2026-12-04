@@ -1,13 +1,17 @@
 "use client";
 
+import { OFFER_FILTERS, OFFERS } from "@/modules/bus/data/busHomeData";
 import { fetchBusLandingCoupons } from "@/modules/bus/services/busBooking";
 import { useQuery } from "@tanstack/react-query";
 import { App } from "antd";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 const ARROW_MASK = "url(/images/bus/offer-arrow-mask.png)";
+
+const OFFER_CARD_CLASS =
+  "relative flex h-[198px] w-[280px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border p-[17px] drop-shadow-[1px_2px_5.35px_rgba(0,0,0,0.1)] md:w-auto md:min-w-[260px] md:max-w-[max(260px,calc((100%-3rem)/4))] md:flex-1";
 
 function ArrowButton({ direction, onClick }) {
   return (
@@ -34,40 +38,79 @@ function ArrowButton({ direction, onClick }) {
   );
 }
 
+function getOfferStyle(offer) {
+  return OFFERS.find((style) => style.code === offer.code)
+    ?? OFFERS.find((style) => style.category === offer.category)
+    ?? OFFERS[0];
+}
+
 function OfferCard({ offer, onCopy }) {
+  const appearance = getOfferStyle(offer);
   const discount = offer.discountType === "percent"
     ? `${offer.discountValue}% off`
     : `₹${offer.discountValue} off`;
   const endDate = new Date(offer.validity?.endDate ?? NaN);
+  const validTill = Number.isFinite(endDate.getTime())
+    ? `Valid till ${endDate.toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}`
+    : null;
   return (
     <article
-      className="flex w-[280px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#e2e8f0] bg-[var(--theme-white)]"
+      className={OFFER_CARD_CLASS}
+      style={{ backgroundImage: appearance.gradient, borderColor: appearance.border }}
     >
-      {offer.image && (
+      {!offer.image && appearance.shadows.map((s) => (
+        <Image
+          key={s.src}
+          src={s.src}
+          alt=""
+          width={s.style.width}
+          height={s.style.height}
+          className="pointer-events-none absolute"
+          style={s.style}
+        />
+      ))}
+      {offer.image ? (
         <Image
           src={offer.image}
           alt=""
-          width={280}
-          height={112}
+          fill
           unoptimized
-          className="h-28 w-full object-cover"
+          className="pointer-events-none object-cover"
+        />
+      ) : (
+        <Image
+          src={appearance.art.src}
+          alt=""
+          width={appearance.art.w}
+          height={appearance.art.h}
+          sizes="200px"
+          className="pointer-events-none absolute object-cover"
+          style={appearance.art.style}
         />
       )}
-      <div className="flex flex-1 flex-col items-start gap-2 p-4">
-        <h3 className="font-bold text-[var(--theme-text-primary)]">{offer.title}</h3>
-        <p className="text-sm text-[#475569]">
-          {discount}{offer.maxDiscountAmount > 0 && ` · Up to ₹${offer.maxDiscountAmount}`}
-        </p>
-        {Number.isFinite(endDate.getTime()) && (
-          <p className="text-xs text-[#64748b]">
-            Valid until {endDate.toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}
-          </p>
-        )}
+
+      <div className="relative flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <span
+            className="flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] leading-[16.5px] font-bold tracking-[0.275px] text-[var(--theme-white)] uppercase"
+            style={{ backgroundColor: appearance.tagBg }}
+          >
+            {appearance.tagIcon && <Image src={appearance.tagIcon} alt="" width={11} height={10.5} />}
+            {appearance.tag}
+          </span>
+          <span className="text-[11px] leading-[16.5px] font-medium text-[#475569]">{validTill}</span>
+        </div>
+        <h3 className="pt-1 text-base leading-[22px] font-bold text-[var(--theme-text-primary)]">{offer.title}</h3>
+        <p className="max-w-[230px] text-xs leading-4 text-[#475569]">{discount}{offer.maxDiscountAmount > 0 && ` · Up to ₹${offer.maxDiscountAmount}`}</p>
+      </div>
+
+      <div className="relative w-fit border-t pt-[13px]" style={{ borderColor: appearance.divider }}>
         <button
           type="button"
           onClick={() => onCopy(offer.code)}
           title="Copy code"
-          className="mt-auto cursor-pointer rounded border border-dashed px-3 py-1 font-mono text-xs font-semibold"
+          className="cursor-pointer rounded border border-dashed bg-[var(--theme-white)] px-[11px] py-[5px] font-mono text-[11px] leading-4 font-semibold tracking-[0.6px] text-[var(--theme-text-primary)] sm:text-xs"
+          style={{ borderColor: appearance.codeBorder }}
         >
           {offer.code}
         </button>
@@ -78,11 +121,21 @@ function OfferCard({ offer, onCopy }) {
 
 export default function BusOffers() {
   const { message } = App.useApp();
+  const [filter, setFilter] = useState("all");
   const trackRef = useRef(null);
+
   const { data: offers = [], isPending, isError } = useQuery({
     queryKey: ["bus-landing-coupons"],
     queryFn: fetchBusLandingCoupons,
   });
+  const visible = filter === "all"
+    ? offers
+    : offers.filter((offer) => getOfferStyle(offer).category === filter);
+
+  const selectFilter = (key) => {
+    setFilter(key);
+    trackRef.current?.scrollTo({ left: 0, behavior: "instant" });
+  };
 
   const scroll = (dir) => {
     const el = trackRef.current;
@@ -114,16 +167,25 @@ export default function BusOffers() {
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-            {["Primo", "Bank/UPI"].map((label) => (
+            {OFFER_FILTERS.map((f) => {
+              const active = filter === f.key;
+              return (
                 <button
-                  key={label}
+                  key={f.key}
                   type="button"
-                  disabled
-                  className="shrink-0 rounded-full border border-[#e2e8f0] px-4 py-2 text-xs font-semibold text-[#475569]"
+                  aria-pressed={active}
+                  onClick={() => selectFilter(f.key)}
+                  className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-[15px] py-[7px] text-xs leading-4 whitespace-nowrap ${
+                    active
+                      ? "bg-[var(--theme-primary)] font-bold text-[var(--theme-white)]"
+                      : "border border-[#e2e8f0] bg-[var(--theme-white)] font-semibold text-[#334155] hover:border-[var(--theme-primary)]"
+                  }`}
                 >
-                  {label}
+                  {f.icon && <Image src={f.icon} alt="" width={13.42} height={11.08} />}
+                  {f.label}
                 </button>
-            ))}
+              );
+            })}
             <Link
               href="/gift-cards"
               className="shrink-0 pl-2 text-xs leading-4 font-bold whitespace-nowrap text-[#d32f2f] hover:underline"
@@ -134,19 +196,40 @@ export default function BusOffers() {
         </div>
 
         <div className="relative">
-          {offers.length > 0 && <ArrowButton direction="prev" onClick={() => scroll(-1)} />}
+          {visible.length > 0 && <ArrowButton direction="prev" onClick={() => scroll(-1)} />}
           <div
             ref={trackRef}
             className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
           >
-            {isPending && <p role="status">Loading bus offers…</p>}
+            {isPending && (
+              <>
+                <span role="status" className="sr-only">Loading bus offers</span>
+                {[1, 2, 3, 4].map((card) => (
+                  <div
+                    key={card}
+                    aria-hidden="true"
+                    className={OFFER_CARD_CLASS + " border-[#e2e8f0] bg-[var(--theme-white)]"}
+                  >
+                    <div className="space-y-3 motion-safe:animate-pulse">
+                      <div className="flex justify-between">
+                        <div className="h-5 w-14 rounded-md bg-[#e9edf3]" />
+                        <div className="h-3 w-20 rounded bg-[#e9edf3]" />
+                      </div>
+                      <div className="h-4 w-2/3 rounded bg-[#e9edf3]" />
+                      <div className="h-3 w-1/2 rounded bg-[#e9edf3]" />
+                    </div>
+                    <div className="h-7 w-24 rounded bg-[#e9edf3] motion-safe:animate-pulse" />
+                  </div>
+                ))}
+              </>
+            )}
             {isError && !offers.length && <p role="status">Unable to load bus offers.</p>}
-            {!isPending && !isError && !offers.length && <p>No bus offers available.</p>}
-            {offers.map((offer) => (
+            {!isPending && !isError && !visible.length && <p>No bus offers available.</p>}
+            {visible.map((offer) => (
               <OfferCard key={offer._id ?? offer.code} offer={offer} onCopy={copyCode} />
             ))}
           </div>
-          {offers.length > 0 && <ArrowButton direction="next" onClick={() => scroll(1)} />}
+          {visible.length > 0 && <ArrowButton direction="next" onClick={() => scroll(1)} />}
         </div>
       </div>
     </section>
