@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function HeroBlock({ data, titleAs: TitleTag = "h2" }) {
   if (!data) return null;
 
-  const imageUrl = data?.image ? encodeURI(data.image) : null;
+  const imageUrl = data?.image ? data.image : null;
 
   const buttonLink = data?.buttonLink?.startsWith("/")
     ? data.buttonLink
@@ -22,7 +22,7 @@ export default function HeroBlock({ data, titleAs: TitleTag = "h2" }) {
                 rgba(15,23,42,.45),
                 rgba(15,23,42,.55)
               ),
-              url(${imageUrl})
+              url(${JSON.stringify(imageUrl)})
             `
             : "linear-gradient(135deg,#0f172a,#1e293b)",
         }}

@@ -1,3 +1,4 @@
+import { isSafeLocalPath } from "../utils/redirectPath";
 import { resolveSavedCanonical } from "../utils/canonical";
 import { isCmsPageIndexable } from "../utils/cmsIndexing";
 import { getRobotsMetadata, getSiteUrl } from "../utils/seoUrl";
@@ -26,19 +27,15 @@ CANONICAL
       canonical = joinSiteUrl(siteUrl, "hotels", slug);
       break;
 
-    case "hotel": {
-      const citySlug = String(cms?.data?.cityMeta?.destination || "")
-        .split(",")[0]
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-");
-
-      canonical = citySlug
-        ? joinSiteUrl(siteUrl, "hotel-details", citySlug, slug)
-        : joinSiteUrl(siteUrl, "hotel-details", slug);
+    case "hotelListing":
+      canonical = isSafeLocalPath(cms.url)
+        ? new URL(cms.url, siteUrl).href
+        : joinSiteUrl(siteUrl, "hotels", cms?.data?.citySlug, slug);
       break;
-    }
+
+    case "hotel":
+      canonical = joinSiteUrl(siteUrl, "hotel-details", slug);
+      break;
 
     case "city":
       canonical = joinSiteUrl(siteUrl, "hotels", slug);

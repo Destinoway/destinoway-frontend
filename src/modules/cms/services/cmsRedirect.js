@@ -1,5 +1,6 @@
 import { serverApi } from "@/services/serverApi";
 import { permanentRedirect } from "next/navigation";
+import { fetchHotelRouteCms } from "./cmsFetch";
 import { pickRedirectDestination } from "../utils/redirectPath";
 
 const REDIRECT_TIMEOUT_MS = 3000;
@@ -32,4 +33,19 @@ export const redirectIfCmsMoved = async (requestedPath) => {
   if (destination) {
     permanentRedirect(destination);
   }
+};
+
+export const verifyHotelCmsDestination = async (path) => {
+  if (!path) return false;
+
+  const [, section, first, second, ...rest] = path.split("/");
+  if (!first || rest.length) return false;
+
+  const cms = section === "hotels" && second
+    ? await fetchHotelRouteCms(second, "hotelListing", first)
+    : section === "hotel-details" && !second
+      ? await fetchHotelRouteCms(first, "hotel")
+      : null;
+
+  return cms?.url === path;
 };

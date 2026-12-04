@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
+import { PromoCard } from "../booking/FareSidebar";
 import {
   TripSummary,
   readBookingSession,
@@ -213,8 +214,8 @@ export default function BusPayment({ params }) {
   };
 
   return (
-    <div className="relative min-h-screen bg-[var(--theme-website-background)] px-4 pb-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-linear-to-r from-[var(--theme-gradient-start)] to-[var(--theme-hover)]" />
+    <div className="relative min-h-screen bg-[#d5e0e6] px-4 pb-16">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
       <div className="relative mx-auto max-w-[1251px]">
         <Link href={bookingHref} className="inline-block py-7 text-sm font-semibold text-[var(--theme-white)] hover:underline">
           <span aria-hidden>&larr;</span> Back to Traveler Details
@@ -322,25 +323,28 @@ export default function BusPayment({ params }) {
             </section>
           </div>
           {isOwner && (
-            <aside className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="bus-price-details" className="text-xl font-bold text-[var(--theme-text-primary)]">Price Details</h2>
-                <span className="rounded-full bg-[#eff4ff] px-2 py-1 text-[11px] text-[#45464f]">
-                  {seats.length} {seats.length === 1 ? "Passenger" : "Passengers"}
-                </span>
-              </div>
-              <dl className="mt-4 space-y-3 text-sm text-[#45464f]">
-                {payments.map(({ seatKey, label, itinerary }) => (
-                  <div key={seatKey ?? label} className="flex justify-between gap-3">
-                    <dt>{label}</dt>
-                    <dd>{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
-                  </div>
-                ))}
-                <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
-                  <dt>Total Amount</dt>
-                  <dd>{total}</dd>
+            <aside className="flex min-w-0 flex-col gap-6" aria-label="Fare details and offers">
+              <section className="rounded-xl bg-[var(--theme-white)] p-5 drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)] sm:p-6" aria-labelledby="bus-price-details">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                  <h2 id="bus-price-details" className="text-xl leading-6 font-semibold text-[var(--theme-text-primary)]">Price Details</h2>
+                  <span className="rounded-full bg-[#e5eeff] px-2 py-0.5 text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#45464f]">
+                    {seats.length} {seats.length === 1 ? "Passenger" : "Passengers"}
+                  </span>
                 </div>
-              </dl>
+                <dl className="flex flex-col gap-2 pt-2 text-sm leading-5 text-[#45464f]">
+                  {payments.map(({ seatKey, label, itinerary }) => (
+                    <div key={seatKey ?? label} className="flex justify-between gap-3">
+                      <dt>{label}</dt>
+                      <dd className="font-medium text-[var(--theme-text-primary)]">{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
+                    </div>
+                  ))}
+                  <div className="mt-4 flex items-baseline justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
+                    <dt className="text-base">Total Amount</dt>
+                    <dd className="text-xl leading-8">{total}</dd>
+                  </div>
+                </dl>
+              </section>
+              {canPay && <PromoCard baseFare={seats.reduce((sum, seat) => sum + seat.price, 0)} />}
             </aside>
           )}
         </div>

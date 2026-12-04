@@ -29,30 +29,31 @@ export const fetchCmsBySlug = cache(async (slug, preview = false) => {
   }
 });
 
-// /hotels/[slug] must never render a hotel-type CMS entry.
-export const fetchCityCms = async (slug, preview = false) => {
-  const cms = await fetchCmsBySlug(slug, preview);
-  return cms && cms.entityType === "hotel" ? null : cms;
+export const normalizeCmsCitySlug = (value) =>
+  slugify(String(value ?? "").trim().replace(/_/g, "-"));
+
+const getPublishedHotelRoutePage = cache(async (slug) => {
+  try {
+    return await getCmsBySlug(slug);
+  } catch (error) {
+    if (error?.response?.status === 404) return null;
+    throw error;
+  }
+});
+
+export const fetchHotelRouteCms = async (slug, entityType, city) => {
+  const cms = await getPublishedHotelRoutePage(slug);
+  if (cms?.entityType !== entityType || cms.isPublished === false) return null;
+  if (entityType === "hotelListing" &&
+      (!normalizeCmsCitySlug(city) ||
+       normalizeCmsCitySlug(cms.data?.citySlug) !== normalizeCmsCitySlug(city))) {
+    return null;
+  }
+  if (entityType === "hotel" && !cms.entityId) return null;
+  return cms;
 };
 
-const getCitySlug = (value) =>
-  slugify(String(value || "").split(",")[0].trim());
-
-// Admin hotel slug may be either "<hotel>" or "<hotel>-<city>".
-export const fetchHotelCms = async (city, slug, preview = false) => {
-  const candidates = [slug, city ? `${slug}-${city}` : null].filter(Boolean);
-  const results = await Promise.all(
-    candidates.map((candidate) => fetchCmsBySlug(candidate, preview)),
-  );
-
-  return (
-    results.find((cms) => {
-      if (!cms || cms.entityType !== "hotel") {
-        return false;
-      }
-
-      const cmsCity = cms?.data?.cityMeta?.destination;
-      return !city || !cmsCity || getCitySlug(cmsCity) === getCitySlug(city);
-    }) || null
-  );
+export const fetchCityCms = async (slug) => {
+  const cms = await fetchCmsBySlug(slug);
+  return cms?.entityType === "hotelCity" && cms.isPublished !== false ? cms : null;
 };

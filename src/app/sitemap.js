@@ -1,3 +1,4 @@
+import { isSafeLocalPath } from "@/modules/cms/utils/redirectPath";
 import { fetchAllPublicBlogs } from "@/modules/blog/api/blog.server";
 import { getAllCmsPages } from "@/modules/cms/services/cms.service";
 import { isCmsPageIndexable } from "@/modules/cms/utils/cmsIndexing";
@@ -20,19 +21,8 @@ export const getCmsSitemapPath = (page) => {
   const slug = encodePathSegment(page?.slug);
   if (!slug || slug === "home") return null;
 
-  if (page?.entityType === "hotelCity" || page?.entityType === "city") {
-    return `/hotels/${slug}`;
-  }
-
-  if (page?.entityType === "hotel") {
-    const city = String(page?.data?.cityMeta?.destination || "")
-      .split(",")[0]
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-");
-
-    return city ? `/hotel-details/${encodePathSegment(city)}/${slug}` : null;
+  if (["hotelCity", "hotelListing", "hotel"].includes(page?.entityType)) {
+    return isSafeLocalPath(page.url) ? page.url : null;
   }
 
   return `/${slug}`;

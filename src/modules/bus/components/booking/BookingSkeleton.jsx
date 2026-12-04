@@ -4,9 +4,9 @@ function Bone({ className = "" }) {
 
 export default function BookingSkeleton() {
   return (
-    <div role="status" aria-label="Loading booking" className="relative min-h-screen bg-[var(--theme-website-background)] pb-16">
+    <div role="status" aria-label="Loading booking" className="relative min-h-screen bg-[#d5e0e6] pb-16">
       <span className="sr-only">Loading booking…</span>
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[var(--theme-secondary)]" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
       <div className="relative mx-auto max-w-[1283px] px-3 sm:px-4">
         <div className="flex justify-between pt-8 pb-6">
           <Bone className="h-4 w-40 bg-[var(--theme-white)]/30" />

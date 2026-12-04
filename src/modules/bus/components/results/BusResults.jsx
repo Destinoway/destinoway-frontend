@@ -7,7 +7,7 @@ import {
 } from "@/modules/bus/data/busResultsData";
 import { searchBuses } from "@/modules/bus/services/busSearch";
 import { Drawer } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BusCard from "./BusCard";
 import { BusFiltersSkeleton, BusResultsSkeleton } from "./BusResultsSkeleton";
 import DateStrip from "./DateStrip";
@@ -98,6 +98,19 @@ function Pagination({ page, pages, total, shown, onPage }) {
 }
 
 export default function BusResults({ query }) {
+  const searchBandRef = useRef(null);
+
+  useEffect(() => {
+    const band = searchBandRef.current;
+    const container = band.parentElement;
+    const updateHeight = () => {
+      container.style.setProperty("--bus-search-band-height", `${band.offsetHeight}px`);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(band);
+    return () => observer.disconnect();
+  }, []);
   const { from, to, date } = query;
   const [search, setSearch] = useState({ status: "loading", buses: [] });
   const [attempt, setAttempt] = useState(0);
@@ -194,19 +207,19 @@ export default function BusResults({ query }) {
   const queryKey = `${query.from}|${query.to}|${query.date}`;
 
   return (
-    <div className="min-h-screen bg-[var(--theme-website-background)] pb-16">
-      <div className="bg-[var(--theme-secondary)] px-3 pt-[31px] pb-12 sm:px-4">
+    <div className="min-h-screen bg-[#d5e0e6] pb-16">
+      <div ref={searchBandRef} className="sticky top-0 z-40 bg-[#05144b] px-3 pt-[31px] pb-8 sm:px-4">
         <div className="mx-auto max-w-[1280px]">
           <ResultsSearchBar key={queryKey} query={query} />
         </div>
       </div>
 
-      <div className="mx-auto -mt-4 grid max-w-[1280px] grid-cols-1 items-start gap-3 px-3 sm:px-4 lg:grid-cols-[295px_minmax(0,1fr)]">
-        <aside className="sticky top-3 hidden max-h-[calc(100vh-24px)] overflow-y-auto rounded-md [scrollbar-width:thin] lg:block">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-start gap-3 px-3 sm:px-4 lg:grid-cols-[295px_minmax(0,1fr)]">
+        <aside className="sticky top-[calc(var(--bus-search-band-height,0px)+12px)] hidden max-h-[calc(100dvh-var(--bus-search-band-height,0px)-24px)] overflow-y-auto rounded-md [scrollbar-width:thin] lg:block">
           {status === "loading" ? <BusFiltersSkeleton /> : status === "ready" && buses.length > 0 && panel}
         </aside>
 
-        <div id="bus-results" className="flex min-w-0 scroll-mt-4 flex-col gap-3">
+        <div id="bus-results" className="flex min-w-0 scroll-mt-[calc(var(--bus-search-band-height,0px)+16px)] flex-col gap-3">
           <DateStrip key={queryKey} query={query} />
           {status === "ready" && buses.length > 0 && (
             <ResultsToolbar
