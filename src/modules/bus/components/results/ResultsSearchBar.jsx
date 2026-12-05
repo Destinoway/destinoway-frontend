@@ -69,7 +69,7 @@ export default function ResultsSearchBar({ query }) {
   return (
     <form
       onSubmit={submit}
-      className="relative grid grid-cols-1 gap-2 rounded-md bg-[var(--theme-white)] p-2 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)_minmax(0,1fr)_188px] lg:items-center lg:gap-x-6 lg:px-7"
+      className="relative grid grid-cols-1 gap-2 rounded-md bg-[#d5e0e6] p-2 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)_minmax(0,1fr)_188px] lg:items-center lg:gap-x-6 lg:px-7"
     >
       <Field label="From City" icon={`${RESULTS_IMG}/sb-search.svg`} iconSize={[16.67, 16.67]} className="border-[#969696]">
         <Select

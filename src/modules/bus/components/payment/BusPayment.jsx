@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
+import { PromoCard } from "../booking/FareSidebar";
 import {
   TripSummary,
   readBookingSession,
@@ -298,8 +299,8 @@ export default function BusPayment({ params }) {
   const couponControlsDisabled = busy || couponBusy || couponLocked;
 
   return (
-    <div className="relative min-h-screen bg-[var(--theme-website-background)] px-4 pb-16">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-linear-to-r from-[var(--theme-gradient-start)] to-[var(--theme-hover)]" />
+    <div className="relative min-h-screen bg-[#d5e0e6] px-4 pb-16">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
       <div className="relative mx-auto max-w-[1251px]">
         <Link href={bookingHref} className="inline-block py-7 text-sm font-semibold text-[var(--theme-white)] hover:underline">
           <span aria-hidden>&larr;</span> Back to Traveler Details

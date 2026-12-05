@@ -16,7 +16,7 @@ import {
   useHydrated,
   writeBookingSession,
 } from "./bookingShared";
-import { PriceDetails } from "./FareSidebar";
+import { PriceDetails, PromoCard } from "./FareSidebar";
 import TravelerDetails from "./TravelerDetails";
 
 const IMG = "/images/bus/booking";
@@ -182,8 +182,8 @@ export default function BusBooking({ params }) {
     `flex h-[46px] items-center rounded-lg bg-[#eff4ff] ring-1 focus-within:ring-[var(--theme-border)] ${err ? "ring-[#dc2626]" : "ring-transparent"}`;
 
   return (
-    <div className="relative min-h-screen bg-[var(--theme-website-background)] pb-16 lg:pb-28">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[var(--theme-secondary)]" />
+    <div className="relative min-h-screen bg-[#d5e0e6] pb-16 lg:pb-28">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[146px] bg-[#05144b]" />
 
       <div className="relative mx-auto max-w-[1283px] px-3 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pt-8 pb-6">
@@ -309,8 +309,9 @@ export default function BusBooking({ params }) {
             </section>
           </div>
 
-          <aside aria-label="Fare details">
+          <aside className="flex min-w-0 flex-col gap-6" aria-label="Fare details and offers">
             <PriceDetails estimatedTotal={estimatedFare} seatCount={seats.length} />
+            <PromoCard baseFare={estimatedFare} />
           </aside>
         </div>
       </div>

@@ -207,8 +207,8 @@ export default function BusResults({ query }) {
   const queryKey = `${query.from}|${query.to}|${query.date}`;
 
   return (
-    <div className="min-h-screen bg-[var(--theme-website-background)] pb-16">
-      <div ref={searchBandRef} className="sticky top-0 z-40 bg-[var(--theme-search-bar-background)] px-3 pt-[31px] pb-8 sm:px-4">
+    <div className="min-h-screen bg-[#d5e0e6] pb-16">
+      <div ref={searchBandRef} className="sticky top-0 z-40 bg-[#05144b] px-3 pt-[31px] pb-8 sm:px-4">
         <div className="mx-auto max-w-[1280px]">
           <ResultsSearchBar key={queryKey} query={query} />
         </div>

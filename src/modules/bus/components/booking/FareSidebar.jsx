@@ -71,23 +71,26 @@ export function PriceDetails({ fare, seatCount, price, estimatedTotal }) {
   );
 }
 
-export function PromoCard({ fare, couponCode, setCouponCode, onFeedback }) {
+export function PromoCard({ baseFare }) {
   const [input, setInput] = useState("");
-  const others = COUPONS.filter((c) => c.code !== fare.coupon?.code);
+  const [preview, setPreview] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const others = COUPONS.filter((coupon) => coupon.code !== preview?.code);
+  const savings = (coupon) => Math.min(coupon.calc(baseFare), baseFare);
 
   const apply = (code) => {
     const c = findCoupon(code);
     if (!c) {
-      onFeedback("error", "That coupon code isn't valid.");
+      setFeedback("That coupon code isn't recognized.");
       return;
     }
-    if (c.minFare && fare.base < c.minFare) {
-      onFeedback("warning", `${c.code} needs a base fare of at least ${inr(c.minFare)}.`);
+    if (c.minFare && baseFare < c.minFare) {
+      setFeedback(`${c.code} needs a seat fare of at least ${inr(c.minFare)}.`);
       return;
     }
-    setCouponCode(c.code);
+    setPreview(c);
     setInput("");
-    onFeedback("success", `${c.code} applied`);
+    setFeedback("");
   };
 
   return (
@@ -99,23 +102,26 @@ export function PromoCard({ fare, couponCode, setCouponCode, onFeedback }) {
         <Image src={`${IMG}/ticket.svg`} alt="" width={15} height={12} />
       </div>
 
-      {fare.coupon && (
+      {preview && (
         <div className="flex flex-col gap-1.5 rounded-xl bg-[#eff4ff] p-4">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1 text-base leading-[22px] font-bold tracking-[0.4px] text-[var(--theme-text-primary)]">
               <Image src={`${IMG}/applied.svg`} alt="" width={16.67} height={16.67} />
-              {fare.coupon.code}
+              {preview.code}
             </span>
             <button
               type="button"
-              onClick={() => setCouponCode(null)}
+              onClick={() => {
+                setPreview(null);
+                setFeedback("");
+              }}
               className="cursor-pointer text-[11px] leading-[14px] font-medium tracking-[0.33px] text-[#dc2626]"
             >
               Remove
             </button>
           </div>
           <p className="text-xs leading-4 text-[#45464f]">
-            Congratulations! {fare.coupon.title} applied. You saved <strong>{inr(fare.discount)}</strong>.
+            {preview.title}. Estimated savings <strong>{inr(savings(preview))}</strong>.
           </p>
         </div>
       )}
@@ -129,7 +135,10 @@ export function PromoCard({ fare, couponCode, setCouponCode, onFeedback }) {
       >
         <input
           value={input}
-          onChange={(e) => setInput(e.target.value.toUpperCase())}
+          onChange={(e) => {
+            setInput(e.target.value.toUpperCase());
+            setFeedback("");
+          }}
           placeholder="ENTER COUPON CODE"
           aria-label="Coupon code"
           className="h-8 min-w-0 flex-1 rounded-lg bg-[#eff4ff] px-4 text-xs text-[var(--theme-text-primary)] uppercase outline-none placeholder:text-[#999] focus:ring-1 focus:ring-[var(--theme-border)]"
@@ -138,15 +147,18 @@ export function PromoCard({ fare, couponCode, setCouponCode, onFeedback }) {
           type="submit"
           className="cursor-pointer rounded-lg bg-[var(--theme-primary)] px-4 py-2 text-xs leading-4 font-semibold tracking-[0.24px] text-[var(--theme-white)] hover:bg-[var(--theme-hover)]"
         >
-          Apply
+          Preview
         </button>
       </form>
 
+      <p className="pt-2 text-xs leading-4 text-[#45464f]">Offer previews only. Bus checkout currently charges the displayed fare.</p>
+      {feedback && <p role="status" className="pt-2 text-xs leading-4 text-[#b42318]">{feedback}</p>}
+
       {others.length > 0 && (
         <div className="flex flex-col gap-2 pt-5">
-          <p className="text-[11px] leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">More available offers</p>
+          <p className="text-[11px] leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">{preview ? "More offers" : "Offers to preview"}</p>
           {others.map((c) => {
-            const save = Math.min(c.calc(fare.base), fare.base);
+            const offerLabel = c.minFare && baseFare < c.minFare ? `Min. ${inr(c.minFare)}` : `Save ${inr(savings(c))}`;
             return (
               <button
                 key={c.code}
@@ -158,9 +170,9 @@ export function PromoCard({ fare, couponCode, setCouponCode, onFeedback }) {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-xs leading-4 font-bold tracking-[0.24px] text-[var(--theme-text-primary)]">{c.code}</span>
-                    <span className="text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[var(--theme-text-secondary)]">Save {inr(save)}</span>
+                    <span className="shrink-0 text-[11px] leading-[14px] font-bold tracking-[0.33px] text-[var(--theme-text-secondary)]">{offerLabel}</span>
                   </span>
-                  <span className="truncate text-xs leading-4 text-[#45464f]">{c.title}</span>
+                  <span className="text-xs leading-4 text-[#45464f]">{c.title}</span>
                 </span>
               </button>
             );
