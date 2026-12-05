@@ -19,7 +19,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
-import { PromoCard } from "../booking/FareSidebar";
 import {
   TripSummary,
   readBookingSession,
@@ -33,6 +32,12 @@ function couponPatch(data) {
   const pricing = { ...data.pricing, ...data };
   for (const field of ["seatFareBeforeCoupon", "couponDiscount", "appliedCoupon", "amount", "currency", "couponLocked"]) {
     if (pricing[field] !== undefined) patch[field] = pricing[field];
+  }
+  const breakdown = pricing.fareBreakdown;
+  if (breakdown && [breakdown.ticketFare, breakdown.gstAmount, breakdown.couponDiscount, breakdown.finalPayable].every(Number.isFinite)) {
+    patch.fareBreakdown = breakdown;
+    patch.amount = breakdown.finalPayable;
+    patch.couponDiscount = breakdown.couponDiscount;
   }
   const offers = data.availableCoupons ?? data.availableOffers ?? data.coupons;
   if (Array.isArray(offers)) patch.availableCoupons = offers;
@@ -220,9 +225,12 @@ export default function BusPayment({ params }) {
   const fares = payments.map(({ itinerary }) => couponPatch(itinerary ?? {}));
   const currencies = new Set(fares.map(({ currency }) => currency));
   const hasTotal = currencies.size === 1 && fares.every(({ amount }) => Number.isFinite(amount));
-  const total = hasTotal
-    ? formatAmount(fares.reduce((sum, { amount }) => sum + amount, 0), fares[0].currency ?? "INR")
-    : "Unavailable";
+  const singleFare = fares.length === 1 ? fares[0] : null;
+  const total = singleFare?.fareBreakdown
+    ? formatAmount(singleFare.fareBreakdown.finalPayable, singleFare.currency ?? "INR")
+    : hasTotal
+      ? formatAmount(fares.reduce((sum, { amount }) => sum + amount, 0), fares[0].currency ?? "INR")
+      : "Unavailable";
   const singlePayment = payments.length === 1 ? payments[0] : null;
   const canPay = singlePayment?.itinerary?.state === "ready";
   const lead = saved.passengers?.[0];
@@ -420,22 +428,28 @@ export default function BusPayment({ params }) {
                 {singlePayment ? (
                   <>
                     <div className="flex justify-between gap-3">
-                      <dt>Original Seat Fare</dt>
-                      <dd>{formatAmount(pricing.seatFareBeforeCoupon ?? pricing.amount, pricing.currency ?? "INR")}</dd>
+                      <dt>{pricing.fareBreakdown ? "Ticket fare" : "Original Seat Fare"}</dt>
+                      <dd>{formatAmount(pricing.fareBreakdown?.ticketFare ?? pricing.seatFareBeforeCoupon ?? pricing.amount, pricing.currency ?? "INR")}</dd>
                     </div>
+                    {pricing.fareBreakdown && (
+                      <div className="flex justify-between gap-3">
+                        <dt>GST</dt>
+                        <dd>{formatAmount(pricing.fareBreakdown.gstAmount, pricing.currency ?? "INR")}</dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-3">
-                      <dt>Coupon Discount{appliedCode && ` (${appliedCode})`}</dt>
+                      <dt>Coupon discount{appliedCode && ` (${appliedCode})`}</dt>
                       <dd>{formatAmount(pricing.couponDiscount ? -pricing.couponDiscount : 0, pricing.currency ?? "INR")}</dd>
                     </div>
                   </>
-                ) : payments.map(({ seatKey, label, itinerary }) => (
+                ) : payments.map(({ seatKey, label, itinerary }, index) => (
                   <div key={seatKey ?? label} className="flex justify-between gap-3">
                     <dt>{label}</dt>
-                    <dd>{itinerary?.bookingId ? formatAmount(itinerary.amount, itinerary.currency) : "Unavailable"}</dd>
+                    <dd>{itinerary?.bookingId ? formatAmount(fares[index].amount, fares[index].currency ?? "INR") : "Unavailable"}</dd>
                   </div>
                 ))}
                 <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
-                  <dt>Total Payable</dt>
+                  <dt>Final payable</dt>
                   <dd>{total}</dd>
                 </div>
               </dl>

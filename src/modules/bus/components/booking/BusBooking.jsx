@@ -63,7 +63,7 @@ export default function BusBooking({ params }) {
   // null = not edited yet, so fall back to the logged-in user's details.
   const [contactEdits, setContactEdits] = useState(() => saved?.contact || { phone: null, email: null });
   const [errors, setErrors] = useState({ errs: [], contactErr: {} });
-  const [travelerOpen, setTravelerOpen] = useState(false);
+  const [travelerOpen, setTravelerOpen] = useState(true);
 
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);

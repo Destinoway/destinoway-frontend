@@ -11,7 +11,7 @@ import { useRef, useState } from "react";
 const ARROW_MASK = "url(/images/bus/offer-arrow-mask.png)";
 
 const OFFER_CARD_CLASS =
-  "relative flex h-[198px] w-[280px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border p-[17px] drop-shadow-[1px_2px_5.35px_rgba(0,0,0,0.1)] md:w-auto md:min-w-[260px] md:max-w-[max(260px,calc((100%-3rem)/4))] md:flex-1";
+  "relative flex h-[198px] w-[280px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl p-[17px] drop-shadow-[1px_2px_5.35px_rgba(0,0,0,0.1)] md:w-auto md:min-w-[260px] md:max-w-[max(260px,calc((100%-3rem)/4))] md:flex-1";
 
 function ArrowButton({ direction, onClick }) {
   return (
@@ -30,6 +30,8 @@ function ArrowButton({ direction, onClick }) {
           WebkitMaskImage: ARROW_MASK,
           maskSize: "contain",
           WebkitMaskSize: "contain",
+          maskPosition: "center",
+          WebkitMaskPosition: "center",
           maskRepeat: "no-repeat",
           WebkitMaskRepeat: "no-repeat",
         }}
@@ -55,7 +57,7 @@ function OfferCard({ offer, onCopy }) {
     : null;
   return (
     <article
-      className={OFFER_CARD_CLASS}
+      className={offer.image ? OFFER_CARD_CLASS : `${OFFER_CARD_CLASS} border`}
       style={{ backgroundImage: appearance.gradient, borderColor: appearance.border }}
     >
       {!offer.image && appearance.shadows.map((s) => (
@@ -75,7 +77,7 @@ function OfferCard({ offer, onCopy }) {
           alt=""
           fill
           unoptimized
-          className="pointer-events-none object-cover"
+          className="pointer-events-none scale-110 object-cover"
         />
       ) : (
         <Image
@@ -199,7 +201,7 @@ export default function BusOffers() {
           {visible.length > 0 && <ArrowButton direction="prev" onClick={() => scroll(-1)} />}
           <div
             ref={trackRef}
-            className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 py-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {isPending && (
               <>
@@ -208,7 +210,7 @@ export default function BusOffers() {
                   <div
                     key={card}
                     aria-hidden="true"
-                    className={OFFER_CARD_CLASS + " border-[#e2e8f0] bg-[var(--theme-white)]"}
+                    className={OFFER_CARD_CLASS + " border border-[#e2e8f0] bg-[var(--theme-white)]"}
                   >
                     <div className="space-y-3 motion-safe:animate-pulse">
                       <div className="flex justify-between">

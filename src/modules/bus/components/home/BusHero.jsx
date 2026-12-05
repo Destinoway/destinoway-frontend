@@ -17,7 +17,8 @@ import { useState, useSyncExternalStore } from "react";
 
 const IMG = "/images/bus";
 const fieldLabel = "mb-2 block text-[14px] font-semibold text-[var(--theme-text-primary)] max-[777px]:mb-1.5 max-[777px]:text-[11px] max-[777px]:font-bold max-[777px]:tracking-[0.08em] max-[777px]:text-gray-500 max-[777px]:uppercase";
-const fieldBox = "flex h-[65px] min-w-0 items-center gap-3 rounded border border-gray-300 bg-[var(--theme-white)] px-3 transition-colors focus-within:border-[var(--theme-primary)] max-[777px]:rounded-xl max-[777px]:border-gray-200";
+const fieldHeight = "h-[65px]";
+const fieldBox = `flex ${fieldHeight} min-w-0 items-center gap-3 rounded border border-gray-300 bg-[var(--theme-white)] px-3 transition-colors focus-within:border-[var(--theme-primary)] max-[777px]:rounded-xl max-[777px]:border-gray-200`;
 const emptyRecentSearches = () => "[]";
 
 const SERVICE_TABS = HOME_TABS.map((tab) =>
@@ -162,7 +163,7 @@ export default function BusHero() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 items-end gap-3 pt-4 md:items-center md:py-[13px] min-[1000px]:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_minmax(235px,1fr)_auto] min-[1000px]:items-end min-[1000px]:gap-2 xl:gap-4">
+          <div className="grid grid-cols-1 items-end gap-3 pt-4 md:py-[13px] min-[1000px]:grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)_minmax(235px,1fr)_auto] min-[1000px]:gap-2 xl:gap-4">
             <CityField
               label="From City"
               icon={`${IMG}/field-search.svg`}
@@ -173,14 +174,16 @@ export default function BusHero() {
               type="from"
             />
 
-            <button
-              type="button"
-              onClick={swap}
-              aria-label="Swap origin and destination"
-              className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 min-[1000px]:mt-0 min-[1000px]:mb-[14px]"
-            >
-              <Image src={`${IMG}/swap.svg`} alt="" width={15.15} height={12.15} className="rotate-90 min-[1000px]:rotate-0" />
-            </button>
+            <div className={`contents ${fieldHeight} items-center justify-center self-end min-[1000px]:flex`}>
+              <button
+                type="button"
+                onClick={swap}
+                aria-label="Swap origin and destination"
+                className="relative z-10 mx-auto -my-[18px] flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#e2e8f0] bg-[var(--theme-white)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-transform hover:rotate-180 md:-my-5 md:size-9 min-[1000px]:my-0"
+              >
+                <Image src={`${IMG}/swap.svg`} alt="" width={15.15} height={12.15} className="rotate-90 min-[1000px]:rotate-0" />
+              </button>
+            </div>
 
             <CityField
               label="To Destination"
