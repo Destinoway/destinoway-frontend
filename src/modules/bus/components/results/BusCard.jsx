@@ -215,7 +215,7 @@ export default function BusCard({ bus }) {
 
         <div className="flex items-center justify-between gap-2.5 md:col-span-3 md:flex-col md:items-end md:justify-center">
           <div className="flex flex-col md:items-end">
-            <span className="text-[22px] leading-7 font-extrabold text-[var(--theme-text-primary)]">₹{bus.price}</span>
+            <span className="text-[22px] leading-7 font-extrabold text-[var(--theme-text-primary)]">{Number.isFinite(bus.price) ? `From ${inr(bus.price)}` : "See seat fares"}</span>
           </div>
           <button
             type="button"

@@ -36,7 +36,7 @@ function applyFilters(buses, f) {
       (!f.freeCancel || b.freeCancellation) &&
       (!f.slots.length || f.slots.includes(slotOf(b.depMins))) &&
       (!f.types.length || f.types.every((t) => b.types.includes(t))) &&
-      (!f.price || (b.price >= f.price[0] && b.price <= f.price[1])) &&
+      (!f.price || (Number.isFinite(b.price) && b.price >= f.price[0] && b.price <= f.price[1])) &&
       (!f.boarding.length || b.pickups.some((p) => f.boarding.includes(p.name))) &&
       (!f.drop.length || b.drops.some((p) => f.drop.includes(p.name))) &&
       (!f.operators.length || f.operators.includes(b.operatorShort)),
@@ -142,8 +142,8 @@ export default function BusResults({ query }) {
   const toCity = cityName(query.to);
 
   const priceBounds = useMemo(() => {
-    if (!buses.length) return [0, 25];
-    const prices = buses.map((b) => b.price);
+    const prices = buses.map((b) => b.price).filter(Number.isFinite);
+    if (!prices.length) return [0, 25];
     const min = Math.floor(Math.min(...prices) / 25) * 25;
     const max = Math.ceil(Math.max(...prices) / 25) * 25;
     return [min, Math.max(min + 25, max)];
@@ -165,7 +165,13 @@ export default function BusResults({ query }) {
   const results = useMemo(() => {
     const list = applyFilters(buses, filters);
     const dir = sort.dir === "asc" ? 1 : -1;
-    return [...list].sort((a, b) => SORTERS[sort.key](a, b) * dir);
+    return [...list].sort((a, b) => {
+      if (sort.key === "price") {
+        const missingPriceOrder = Number(!Number.isFinite(a.price)) - Number(!Number.isFinite(b.price));
+        if (missingPriceOrder) return missingPriceOrder;
+      }
+      return SORTERS[sort.key](a, b) * dir;
+    });
   }, [buses, filters, sort]);
 
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
