@@ -1,7 +1,9 @@
 "use client";
 
 import { MAX_SEATS, RESULTS_IMG, SEAT_ICONS, SEAT_LEGEND } from "@/modules/bus/data/busResultsData";
+import { fetchSelectedSeatFare } from "@/modules/bus/services/busSearch";
 import { busBookingHref } from "@/modules/bus/utils/busSearchHref";
+import { useQuery } from "@tanstack/react-query";
 import { writeBookingSession } from "../booking/bookingShared";
 import { App } from "antd";
 import Image from "next/image";
@@ -215,11 +217,20 @@ export default function SeatSelector({ bus }) {
   };
 
   const selectedSeats = Object.values(bus.decks).flat().filter((seat) => selected.includes(seat.key));
-  const fare = selectedSeats.reduce((total, seat) => total + seat.price, 0);
+  const seatNames = selectedSeats.map((seat) => seat.id);
   const request = bus.seatLayoutRequest;
+  const { data: fareBreakdown, isFetching, isError, error, refetch } = useQuery({
+    queryKey: ["bus-selected-seat-fare", request, seatNames],
+    queryFn: ({ signal }) => fetchSelectedSeatFare(request, seatNames, signal),
+    enabled: Boolean(request?.tui && request?.busServiceId && seatNames.length),
+    retry: false,
+    staleTime: 30_000,
+  });
+  const fare = fareBreakdown?.seatFareBeforeCoupon ?? selectedSeats.reduce((total, seat) => total + seat.price, 0);
+  const seatsUnavailable = error?.response?.status === 409;
   const canProceed = selectedSeats.length > 0 && pickup?.id != null && drop?.id != null &&
     Number.isSafeInteger(Number(pickup.id)) && Number.isSafeInteger(Number(drop.id)) &&
-    request?.tui && request?.busServiceId;
+    request?.tui && request?.busServiceId && !isFetching && !seatsUnavailable;
 
   const proceed = async () => {
     if (!canProceed) return;
@@ -234,7 +245,7 @@ export default function SeatSelector({ bus }) {
       pickup: pickup.id,
       drop: drop.id,
     };
-    const selection = { bus, seats: selectedSeats, pickup, drop };
+    const selection = { bus, seats: selectedSeats, pickup, drop, fareBreakdown };
     if (!writeBookingSession(params, { selection })) {
       message.error("Could not save your seat selection in this tab.");
       return;
@@ -302,10 +313,29 @@ export default function SeatSelector({ bus }) {
             Selected Seat:{" "}
             <span className="font-bold text-[var(--theme-text-primary)]">{selectedSeats.length ? selectedSeats.map((seat) => seat.id).join(", ") : "None"}</span>
           </p>
-          <p className="flex items-center gap-1.5 font-bold">
-            <span className="text-base text-[var(--theme-text-primary)]">Bus Fare:</span>
-            <span className="text-xl text-[var(--theme-text-secondary)]">₹{fare}</span>
-          </p>
+          {selectedSeats.length > 0 && (
+            <div aria-live="polite" className="space-y-1 text-[var(--theme-text-primary)]">
+              {fareBreakdown && !seatsUnavailable && (
+                <>
+                  <p>Ticket fare <strong>₹{fareBreakdown.ticketFare.toFixed(2)}</strong></p>
+                  <p>GST <strong>₹{fareBreakdown.gstAmount.toFixed(2)}</strong></p>
+                </>
+              )}
+              <p className="flex items-center gap-1.5 font-bold">
+                <span>{fareBreakdown && !seatsUnavailable ? "Bus Fare" : "Estimated fare"}</span>
+                <span className="text-xl text-[var(--theme-text-secondary)]">₹{fare.toFixed(2)}</span>
+              </p>
+              {isFetching && <p className="text-sm">Updating fare...</p>}
+              {isError && !isFetching && (
+                <p className="text-sm">
+                  {seatsUnavailable ? "A selected seat is no longer available. Please change your selection." : "Could not load the fare breakdown."}
+                  {!seatsUnavailable && (
+                    <button type="button" className="ml-2 cursor-pointer underline" onClick={() => void refetch()}>Retry</button>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={proceed}

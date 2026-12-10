@@ -42,8 +42,8 @@ export default function CabinClasses() {
                 </ul>
               </div>
               <div className="mt-6 flex items-center justify-between border-t border-[#f1f5f9] pt-[13px]">
-                <span className="text-xs leading-4 font-bold text-[#5a6588] uppercase">Fare Starts</span>
-                <span className="text-lg leading-7 font-extrabold text-[var(--theme-text-primary)]">From {c.price}</span>
+                {/* <span className="text-xs leading-4 font-bold text-[#5a6588] uppercase">Fare Starts</span>
+                <span className="text-lg leading-7 font-extrabold text-[var(--theme-text-primary)]">From {c.price}</span> */}
               </div>
             </article>
           ))}

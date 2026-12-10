@@ -7,8 +7,8 @@ export const BUS_ACCENT = "var(--theme-primary)";
 
 export const TRIP_MODES = [
   { key: "oneway", label: "One-way / Daily", icon: `${IMG}/mode-oneway.svg`, iconSize: [10.8, 12.83] },
-  { key: "round", label: "Round Trip", icon: `${IMG}/mode-roundtrip.svg`, iconSize: [13.47, 12.3] },
-  { key: "pass", label: "Bus Pass", icon: `${IMG}/mode-pass.svg`, iconSize: [13.47, 13.47], badge: "Save 35%" },
+  // { key: "round", label: "Round Trip", icon: `${IMG}/mode-roundtrip.svg`, iconSize: [13.47, 12.3] },
+  // { key: "pass", label: "Bus Pass", icon: `${IMG}/mode-pass.svg`, iconSize: [13.47, 13.47], badge: "Save 35%" },
 ];
 
 export const POPULAR_ROUTES = [

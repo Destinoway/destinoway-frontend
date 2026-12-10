@@ -138,6 +138,7 @@ export default function BusHero() {
           >
             {TRIP_MODES.map((mode) => {
               const active = tripMode === mode.key;
+              const activeTextColor = mode.key === "oneway" ? "text-[#ba611e]" : "text-[var(--theme-text-secondary)]";
               return (
                 <button
                   key={mode.key}
@@ -147,7 +148,7 @@ export default function BusHero() {
                   onClick={() => setTripMode(mode.key)}
                   className={`flex cursor-pointer items-center gap-1.5 tracking-[0.6px] whitespace-nowrap uppercase ${
                     active
-                      ? "border-b-2 border-[var(--theme-primary)] pb-1.5 text-xs leading-4 font-bold text-[var(--theme-text-secondary)] md:text-sm"
+                      ? `border-b-2 border-[var(--theme-primary)] pb-1.5 text-xs leading-4 font-bold ${activeTextColor} md:text-sm`
                       : "pb-1 text-[10px] leading-4 font-semibold text-[#5a6588] hover:text-[var(--theme-text-primary)] md:text-xs"
                   }`}
                 >

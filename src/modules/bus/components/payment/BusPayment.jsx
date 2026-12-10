@@ -13,12 +13,13 @@ import {
 import { loadRazorpay } from "@/modules/payments/utils/loadRazorpay";
 import { busBookingHrefFromParams, busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { CheckCircleFilled, ClockCircleOutlined, InfoCircleFilled } from "@ant-design/icons";
-import { App, Button, Input } from "antd";
+import { App, Button } from "antd";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BookingSkeleton from "../booking/BookingSkeleton";
+import { ConfirmedPromoControls, formatAmount, OffersCard, PriceDetails } from "../booking/FareSidebar";
 import {
   TripSummary,
   readBookingSession,
@@ -42,11 +43,6 @@ function couponPatch(data) {
   const offers = data.availableCoupons ?? data.availableOffers ?? data.coupons;
   if (Array.isArray(offers)) patch.availableCoupons = offers;
   return patch;
-}
-
-function formatAmount(amount, currency) {
-  if (!Number.isFinite(amount) || !/^[A-Z]{3}$/.test(currency)) return "Fare shown in checkout";
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amount);
 }
 
 function bookingStatusText(itinerary) {
@@ -92,7 +88,9 @@ export default function BusPayment({ params }) {
   const active = useRef(false);
   const [busy, setBusy] = useState(false);
   const [couponBusy, setCouponBusy] = useState(false);
-  const [couponCode, setCouponCode] = useState("");
+  const [couponCode, setCouponCode] = useState(() =>
+    saved?.itinerary?.appliedCoupon ? "" : (saved?.selectedCouponCode ?? ""),
+  );
   const [refreshCount, setRefreshCount] = useState(0);
   const router = useRouter();
   const [result, setResult] = useState(null);
@@ -417,91 +415,37 @@ export default function BusPayment({ params }) {
           </div>
           {isOwner && (
             <aside className="flex min-w-0 flex-col gap-6" aria-label="Fare details and offers">
-              <section className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6" aria-labelledby="bus-price-details">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="bus-price-details" className="text-xl font-bold text-[var(--theme-text-primary)]">Price Details</h2>
-                <span className="rounded-full bg-[#eff4ff] px-2 py-1 text-[11px] text-[#45464f]">
-                  {seats.length} {seats.length === 1 ? "Passenger" : "Passengers"}
-                </span>
-              </div>
-              <dl className="mt-4 space-y-3 text-sm text-[#45464f]">
-                {singlePayment ? (
-                  <>
-                    <div className="flex justify-between gap-3">
-                      <dt>{pricing.fareBreakdown ? "Ticket fare" : "Original Seat Fare"}</dt>
-                      <dd>{formatAmount(pricing.fareBreakdown?.ticketFare ?? pricing.seatFareBeforeCoupon ?? pricing.amount, pricing.currency ?? "INR")}</dd>
-                    </div>
-                    {pricing.fareBreakdown && (
-                      <div className="flex justify-between gap-3">
-                        <dt>GST</dt>
-                        <dd>{formatAmount(pricing.fareBreakdown.gstAmount, pricing.currency ?? "INR")}</dd>
-                      </div>
-                    )}
-                    <div className="flex justify-between gap-3">
-                      <dt>Coupon discount{appliedCode && ` (${appliedCode})`}</dt>
-                      <dd>{formatAmount(pricing.couponDiscount ? -pricing.couponDiscount : 0, pricing.currency ?? "INR")}</dd>
-                    </div>
-                  </>
-                ) : payments.map(({ seatKey, label, itinerary }, index) => (
-                  <div key={seatKey ?? label} className="flex justify-between gap-3">
-                    <dt>{label}</dt>
-                    <dd>{itinerary?.bookingId ? formatAmount(fares[index].amount, fares[index].currency ?? "INR") : "Unavailable"}</dd>
-                  </div>
-                ))}
-                <div className="flex justify-between gap-3 rounded-xl bg-[#eff4ff] p-4 font-bold text-[var(--theme-text-primary)]">
-                  <dt>Final payable</dt>
-                  <dd>{total}</dd>
-                </div>
-              </dl>
-              </section>
+              <PriceDetails
+                seatCount={seats.length}
+                pricing={singlePayment ? pricing : {
+                  amount: fares.every(({ amount }) => Number.isFinite(amount))
+                    ? fares.reduce((sum, { amount }) => sum + amount, 0)
+                    : undefined,
+                  currency: fares[0]?.currency,
+                }}
+                rows={singlePayment ? undefined : payments.map(({ seatKey, label, itinerary }, index) => ({
+                  key: seatKey ?? label,
+                  label,
+                  value: itinerary?.bookingId ? formatAmount(fares[index].amount, fares[index].currency) : "Unavailable",
+                }))}
+              />
               {couponBookingId && (
-                <section aria-labelledby="bus-payment-offers" className="rounded-xl bg-[var(--theme-white)] p-5 shadow-sm sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="bus-payment-offers" className="text-lg font-semibold">Offers &amp; Promo Code</h2>
-                    <Button type="link" disabled={busy || couponBusy} onClick={() => setRefreshCount((count) => count + 1)}>
-                      Refresh offers
-                    </Button>
-                  </div>
-                  <form className="mt-3 flex gap-2" onSubmit={(event) => {
-                    event.preventDefault();
-                    void changeCoupon(couponCode);
-                  }}>
-                    <Input
-                      aria-label="Promo code"
-                      placeholder="Enter promo code"
-                      value={couponCode}
-                      disabled={couponControlsDisabled}
-                      onChange={(event) => setCouponCode(event.target.value)}
-                    />
-                    <Button type="primary" htmlType="submit" disabled={couponControlsDisabled || !couponCode.trim()}>Apply</Button>
-                  </form>
-                  {appliedCode && (
-                    <div className="mt-3 flex items-center justify-between gap-3">
-                      <span className="break-all text-sm font-semibold">{appliedCode} applied</span>
-                      <Button type="link" danger disabled={couponControlsDisabled} onClick={() => changeCoupon(null)}>Remove</Button>
-                    </div>
-                  )}
-                  {couponBusy && <p role="status" className="mt-3 text-sm">Updating offers…</p>}
-                  {couponLocked && <p className="mt-3 text-sm">Promo code changes are locked for this checkout.</p>}
-                  {offers.length > 0 && (
-                    <ul className="mt-3 divide-y divide-[#e2e8f0]">
-                      {offers.map((offer) => {
-                        const code = typeof offer === "string" ? offer : offer?.code;
-                        if (!code) return null;
-                        return (
-                          <li key={code} className="flex items-center justify-between gap-3 py-2 text-sm">
-                            <span className="min-w-0 break-words">
-                              <strong>{code}</strong>{offer.title && ` · ${offer.title}`}
-                            </span>
-                            <Button disabled={couponControlsDisabled || code === appliedCode} onClick={() => changeCoupon(code)}>
-                              {code === appliedCode ? "Applied" : "Select"}
-                            </Button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </section>
+                <OffersCard action={
+                  <Button type="link" disabled={busy || couponBusy} onClick={() => setRefreshCount((count) => count + 1)}>
+                    Refresh offers
+                  </Button>
+                }>
+                  <ConfirmedPromoControls
+                    appliedCode={appliedCode}
+                    offers={offers}
+                    disabled={couponControlsDisabled}
+                    busy={couponBusy}
+                    locked={couponLocked}
+                    code={couponCode}
+                    onCodeChange={setCouponCode}
+                    onApply={changeCoupon}
+                  />
+                </OffersCard>
               )}
             </aside>
           )}

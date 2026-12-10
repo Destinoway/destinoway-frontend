@@ -1,8 +1,7 @@
 "use client";
 
 import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
-import { createBusItinerary } from "@/modules/bus/services/busBooking";
-import { inr } from "@/modules/bus/data/busResultsData";
+import { createBusItinerary, updateBusPaymentCoupon } from "@/modules/bus/services/busBooking";
 import { busPaymentHref, busSearchHref } from "@/modules/bus/utils/busSearchHref";
 import { App } from "antd";
 import Image from "next/image";
@@ -16,7 +15,7 @@ import {
   useHydrated,
   writeBookingSession,
 } from "./bookingShared";
-import { PriceDetails, PromoCard } from "./FareSidebar";
+import { ConfirmedPromoControls, formatAmount, OffersCard, PriceDetails, PromoCard } from "./FareSidebar";
 import TravelerDetails from "./TravelerDetails";
 
 const IMG = "/images/bus/booking";
@@ -64,6 +63,9 @@ export default function BusBooking({ params }) {
   const [contactEdits, setContactEdits] = useState(() => saved?.contact || { phone: null, email: null });
   const [errors, setErrors] = useState({ errs: [], contactErr: {} });
   const [travelerOpen, setTravelerOpen] = useState(true);
+  const [selectedCouponCode, setSelectedCouponCode] = useState(saved?.selectedCouponCode ?? null);
+  const [review, setReview] = useState(saved?.itinerary);
+  const [couponInput, setCouponInput] = useState("");
 
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -92,8 +94,40 @@ export default function BusBooking({ params }) {
     );
   }
 
-  const { bus, seats, pickup, drop } = booking;
-  const estimatedFare = seats.reduce((total, seat) => total + seat.price, 0);
+  const { bus, seats, pickup, drop, fareBreakdown: seatQuote } = booking;
+  const estimatedFare = seatQuote?.seatFareBeforeCoupon ?? seats.reduce((total, seat) => total + seat.price, 0);
+  const pricing = isAuthenticated && (!saved?.checkoutOwner || saved.checkoutOwner === user?.id) && review?.bookingId
+    ? review
+    : null;
+  const appliedCode = typeof pricing?.appliedCoupon === "string" ? pricing.appliedCoupon : pricing?.appliedCoupon?.code;
+  const couponLocked = Boolean(pricing?.checkout || pricing?.couponLocked || pricing?.state !== "ready");
+
+  const selectCoupon = (code) => {
+    if (!writeBookingSession(params, { selectedCouponCode: code })) return false;
+    setSelectedCouponCode(code);
+    return true;
+  };
+
+  const confirmCoupon = async (code) => {
+    if (submitting.current || couponLocked) return;
+    submitting.current = true;
+    setBusy(true);
+    try {
+      const update = await updateBusPaymentCoupon(pricing.bookingId, code?.trim().toUpperCase() || null);
+      const next = { ...pricing, ...update };
+      if (!writeBookingSession(params, { itinerary: next, selectedCouponCode: null })) {
+        throw new Error("Could not save the confirmed coupon in this tab.");
+      }
+      setReview(next);
+      setSelectedCouponCode(null);
+      setCouponInput("");
+    } catch (error) {
+      message.error(error.response?.data?.message || error.message || "Could not update the coupon.");
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
 
   const proceed = async () => {
     if (submitting.current) return;
@@ -166,8 +200,21 @@ export default function BusBooking({ params }) {
         }
         throw new Error("Seat booking could not be confirmed. Contact support before booking these seats again.");
       }
-      if (!writeBookingSession(params, { itinerary: { ...itinerary, state: "ready" } })) {
+      const ready = { ...itinerary, state: "ready" };
+      if (!writeBookingSession(params, { itinerary: ready })) {
         throw new Error("Could not save your booking progress in this tab.");
+      }
+      if (selectedCouponCode && selectedCouponCode !== itinerary.appliedCoupon?.code && selectedCouponCode !== itinerary.appliedCoupon) {
+        try {
+          const update = await updateBusPaymentCoupon(itinerary.bookingId, selectedCouponCode);
+          const next = { ...ready, ...update };
+          if (!writeBookingSession(params, { itinerary: next, selectedCouponCode: null })) {
+            throw new Error("Could not save the confirmed coupon in this tab.");
+          }
+          setSelectedCouponCode(null);
+        } catch (error) {
+          message.error(error.response?.data?.message || error.message || "Could not confirm the selected coupon.");
+        }
       }
       router.push(busPaymentHref(params));
     } catch (error) {
@@ -219,71 +266,74 @@ export default function BusBooking({ params }) {
               </div>
             )}
 
-            <TravelerDetails
-              seats={seats}
-              passengers={passengers}
-              setPassengers={setPassengers}
-              errors={errors.errs}
-              open={travelerOpen}
-              setOpen={setTravelerOpen}
-            />
+            <fieldset disabled={Boolean(pricing) || busy} className="contents">
+              <TravelerDetails
+                seats={seats}
+                passengers={passengers}
+                setPassengers={setPassengers}
+                errors={errors.errs}
+                open={travelerOpen}
+                setOpen={setTravelerOpen}
+              />
 
-            <section id="contact-info" className={`${card} scroll-mt-6 sm:min-h-[196px] drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)]`}>
-              <h2 className="text-xl leading-6 font-semibold text-[var(--theme-text-primary)] sm:text-2xl">Contact Information</h2>
-              <p className="pt-1.5 pb-4 text-xs leading-4 text-[#45464f]">
-                Enter the contact details for this booking.
-              </p>
-              <div className="grid grid-cols-1 gap-4 pb-2 md:grid-cols-2">
-                <div className="flex flex-col gap-2.5">
-                  <label htmlFor="bus-phone" className="text-sm leading-[14px] font-medium tracking-[0.33px] text-[#45464f]">
-                    Mobile Phone Number *
-                  </label>
-                  <div className={`${field(errors.contactErr.phone)} px-2`}>
-                    <span className="flex items-center gap-1 px-1 text-xs font-semibold tracking-[0.24px] text-[var(--theme-text-primary)]">
-                      <span aria-hidden>🇮🇳</span> +91
-                    </span>
-                    <span className="mx-1 h-5 w-px bg-[#c6c5d1]" />
-                    <input
-                      id="bus-phone"
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel-national"
-                      value={contact.phone}
-                      onChange={(e) => setContact({ ...contact, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
-                      placeholder="98230 44912"
-                      className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
-                    />
-                    <Image src={`${IMG}/phone.svg`} alt="" width={15.25} height={16.5} className="mr-1" />
+              <section id="contact-info" className={`${card} scroll-mt-6 sm:min-h-[196px] drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)]`}>
+                <h2 className="text-xl leading-6 font-semibold text-[var(--theme-text-primary)] sm:text-2xl">Contact Information</h2>
+                <p className="pt-1.5 pb-4 text-xs leading-4 text-[#45464f]">
+                  Enter the contact details for this booking.
+                </p>
+                <div className="grid grid-cols-1 gap-4 pb-2 md:grid-cols-2">
+                  <div className="flex flex-col gap-2.5">
+                    <label htmlFor="bus-phone" className="text-sm leading-[14px] font-medium tracking-[0.33px] text-[#45464f]">
+                      Mobile Phone Number *
+                    </label>
+                    <div className={`${field(errors.contactErr.phone)} px-2`}>
+                      <span className="flex items-center gap-1 px-1 text-xs font-semibold tracking-[0.24px] text-[var(--theme-text-primary)]">
+                        <span aria-hidden>🇮🇳</span> +91
+                      </span>
+                      <span className="mx-1 h-5 w-px bg-[#c6c5d1]" />
+                      <input
+                        id="bus-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        value={contact.phone}
+                        onChange={(e) => setContact({ ...contact, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+                        placeholder="98230 44912"
+                        className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
+                      />
+                      <Image src={`${IMG}/phone.svg`} alt="" width={15.25} height={16.5} className="mr-1" />
+                    </div>
+                    {errors.contactErr.phone && <span className="text-[11px] text-[#dc2626]">{errors.contactErr.phone}</span>}
                   </div>
-                  {errors.contactErr.phone && <span className="text-[11px] text-[#dc2626]">{errors.contactErr.phone}</span>}
-                </div>
-                <div className="flex flex-col gap-2.5">
-                  <label htmlFor="bus-email" className="text-sm leading-[14px] font-medium tracking-[0.33px] text-[#45464f]">
-                    Email Address *
-                  </label>
-                  <div className={`${field(errors.contactErr.email)} px-4`}>
-                    <input
-                      id="bus-email"
-                      type="email"
-                      autoComplete="email"
-                      value={contact.email}
-                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
-                      placeholder="rahul.sharma@example.com"
-                      className="min-w-0 flex-1 bg-transparent text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
-                    />
-                    <Image src={`${IMG}/mail.svg`} alt="" width={15} height={12} />
+                  <div className="flex flex-col gap-2.5">
+                    <label htmlFor="bus-email" className="text-sm leading-[14px] font-medium tracking-[0.33px] text-[#45464f]">
+                      Email Address *
+                    </label>
+                    <div className={`${field(errors.contactErr.email)} px-4`}>
+                      <input
+                        id="bus-email"
+                        type="email"
+                        autoComplete="email"
+                        value={contact.email}
+                        onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                        placeholder="rahul.sharma@example.com"
+                        className="min-w-0 flex-1 bg-transparent text-sm text-[var(--theme-text-primary)] outline-none placeholder:text-[#999]"
+                      />
+                      <Image src={`${IMG}/mail.svg`} alt="" width={15} height={12} />
+                    </div>
+                    {errors.contactErr.email && <span className="text-[11px] text-[#dc2626]">{errors.contactErr.email}</span>}
                   </div>
-                  {errors.contactErr.email && <span className="text-[11px] text-[#dc2626]">{errors.contactErr.email}</span>}
                 </div>
-              </div>
-            </section>
+              </section>
 
+            </fieldset>
             <section className={`${card} flex flex-col gap-4 drop-shadow-[1px_1px_5px_rgba(0,0,0,0.2)] sm:flex-row sm:items-center sm:justify-between`}>
               <div className="flex flex-col gap-1">
-                <span className="text-sm leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">Estimated Seat Fare</span>
+                <span className="text-sm leading-[14px] font-medium tracking-[0.55px] text-[#45464f] uppercase">{pricing ? "Final payable" : "Estimated Seat Fare"}</span>
                 <p className="flex items-baseline gap-1">
-                  <span className="text-[32px] leading-10 font-bold tracking-[-0.64px] text-[var(--theme-text-primary)] sm:text-4xl">{inr(estimatedFare)}</span>
-                  <span className="text-xs leading-4 text-[#45464f]">(Final fares shown before payment)</span>
+                  <span className="text-[32px] leading-10 font-bold tracking-[-0.64px] text-[var(--theme-text-primary)] sm:text-4xl">
+                    {formatAmount(pricing ? (pricing.fareBreakdown?.finalPayable ?? pricing.amount) : estimatedFare, pricing?.currency)}
+                  </span>
                 </p>
                 <p className="text-xs leading-4 text-[#45464f]">
                   By proceeding, you agree to the{" "}
@@ -303,15 +353,30 @@ export default function BusBooking({ params }) {
                 disabled={busy}
                 className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--theme-primary)] px-6 py-4 text-lg xl:px-12 leading-7 font-bold tracking-[-0.5px] text-[var(--theme-white)] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] hover:bg-[var(--theme-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {busy ? "Preparing seats..." : "Proceed to Payment"}
+                {busy ? (pricing ? "Updating fare..." : "Preparing booking...") : "Proceed to Payment"}
                 <Image src={`${IMG}/proceed-arrow.svg`} alt="" width={13.33} height={13.33} />
               </button>
             </section>
           </div>
 
           <aside className="flex min-w-0 flex-col gap-6" aria-label="Fare details and offers">
-            <PriceDetails estimatedTotal={estimatedFare} seatCount={seats.length} />
-            <PromoCard baseFare={estimatedFare} />
+            <PriceDetails estimatedTotal={estimatedFare} seatQuote={seatQuote} pricing={pricing} selectedCode={pricing ? null : selectedCouponCode} seatCount={seats.length} />
+            {pricing ? (
+              <OffersCard>
+                <ConfirmedPromoControls
+                  appliedCode={appliedCode}
+                  offers={pricing.availableCoupons ?? []}
+                  disabled={busy || couponLocked}
+                  busy={busy}
+                  locked={couponLocked}
+                  code={couponInput}
+                  onCodeChange={setCouponInput}
+                  onApply={confirmCoupon}
+                />
+              </OffersCard>
+            ) : (
+              <PromoCard baseFare={estimatedFare} selectedCode={selectedCouponCode} onSelect={selectCoupon} />
+            )}
           </aside>
         </div>
       </div>

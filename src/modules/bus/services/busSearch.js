@@ -81,12 +81,27 @@ export async function fetchBusCancellationPolicy({ tui, busServiceId }, signal) 
   return data.data.policies;
 }
 
-export async function fetchSeatLayout(request, signal) {
+async function requestSeatLayout(request, signal) {
   const { data } = await api.post("/bus/seat-layout", request, { signal, timeout: 15000 });
   if (!data?.success || !Array.isArray(data.data?.seats)) throw new Error("Seat layout unavailable");
+  return data.data;
+}
+
+export async function fetchSelectedSeatFare(request, seatNames, signal) {
+  const { fareBreakdown } = await requestSeatLayout({ ...request, seatNames }, signal);
+  if (!fareBreakdown || ![fareBreakdown.ticketFare, fareBreakdown.gstAmount, fareBreakdown.seatFareBeforeCoupon].every(
+    (amount) => Number.isFinite(amount) && amount >= 0,
+  )) {
+    throw new Error("Seat fare breakdown unavailable");
+  }
+  return fareBreakdown;
+}
+
+export async function fetchSeatLayout(request, signal) {
+  const layout = await requestSeatLayout(request, signal);
 
   const decks = {};
-  for (const seat of data.data.seats) {
+  for (const seat of layout.seats) {
     const deck = /upper/i.test(seat.seatType) || Number(seat.zValue) > 0 ? "upper" : "lower";
     const restricted = seat.malesSeat ? "Male" : Number(seat.isLadies) === 1 ? "Female" : "";
     const available = seat.isAvailable && !seat.reservedForSocialDistancing;
@@ -113,7 +128,7 @@ export async function fetchSeatLayout(request, signal) {
 
   return {
     decks,
-    pickups: (data.data.pickPoints ?? []).map(mapPoint),
-    drops: (data.data.dropPoints ?? []).map(mapPoint),
+    pickups: (layout.pickPoints ?? []).map(mapPoint),
+    drops: (layout.dropPoints ?? []).map(mapPoint),
   };
 }
