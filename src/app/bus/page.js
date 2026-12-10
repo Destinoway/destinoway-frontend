@@ -1,6 +1,6 @@
 import BusOffers from "@/modules/bus/components/home/BusOffers";
 import BusHero from "@/modules/bus/components/home/BusHero";
-import BusTrustBar from "@/modules/bus/components/home/BusTrustBar";
+import TrustSection from "@/modules/shared/home/components/hero_section/TrustSection";
 import CabinClasses from "@/modules/bus/components/home/CabinClasses";
 import RtcPartners from "@/modules/bus/components/home/RtcPartners";
 import TrendingRoutes from "@/modules/bus/components/home/TrendingRoutes";
@@ -51,7 +51,7 @@ export default async function BusPage() {
   return (
     <>
       <BusHero />
-      <BusTrustBar />
+      <TrustSection />
       <BusOffers />
       <TrendingRoutes />
       <WhatsNew />

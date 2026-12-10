@@ -4,6 +4,7 @@ export async function getGiftCardsServer() {
   try {
     const { data: response } = await serverApi.get(
       "/couponCode/get-all-giftCard",
+      { params: { module: "hotel", isActive: true } },
     );
 
     if (response?.success === false) {
@@ -15,7 +16,15 @@ export async function getGiftCardsServer() {
       response?.coupons ??
       (Array.isArray(response?.data) ? response.data : null);
 
-    return Array.isArray(coupons) ? coupons : [];
+    if (!Array.isArray(coupons)) return [];
+
+    const now = Date.now();
+    return coupons.filter((coupon) =>
+      coupon && coupon.isActive !== false &&
+      [coupon.validity?.endDate, coupon.expiresAt].every(
+        (date) => date == null || new Date(date).getTime() >= now,
+      ),
+    );
   } catch {
     console.error("Gift card offers could not be loaded.");
     return [];

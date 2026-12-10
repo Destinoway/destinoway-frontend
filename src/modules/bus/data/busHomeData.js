@@ -18,23 +18,6 @@ export const POPULAR_ROUTES = [
   { from: "Bangalore", to: "Hyderabad" },
 ];
 
-// Mobile frame shows only the first four, with its own icons and short labels.
-export const TRUST_ITEMS_MOBILE = [
-  { title: "Secure Payments", icon: `${IMG}/m-trust-secure.svg`, size: 32 },
-  { title: "Best Price", icon: `${IMG}/m-trust-price.svg`, size: 32 },
-  { title: "24/7 Support", icon: `${IMG}/m-trust-support.svg`, size: 28 },
-  { title: "Easy Booking", icon: `${IMG}/m-trust-booking.svg`, size: 28 },
-];
-
-export const TRUST_ITEMS = [
-  { title: "Secure Payments", text: "Your payment information is safe with us.", icon: `${IMG}/trust-secure.svg`, size: [21.33, 26.67] },
-  { title: "Best Price Guarantee", text: "Find a lower price? We'll match it for you.", icon: `${IMG}/trust-price.svg`, size: [24, 24] },
-  { title: "24/7 Support", text: "We're here to help you anytime, anywhere.", icon: `${IMG}/trust-support.svg`, size: [24, 28] },
-  { title: "Easy Booking", text: "Book in just a few clicks with a hassle-free experience.", icon: `${IMG}/trust-booking.svg`, size: [26.63, 26.67] },
-  { title: "Worldwide Coverage", text: "Thousands of destinations across the globe.", icon: `${IMG}/trust-world.svg`, size: [26.67, 26.67] },
-  { title: "Safe & Trusted", text: "Trusted by millions of travelers worldwide.", icon: `${IMG}/trust-safe.svg`, size: [21.33, 26.67] },
-];
-
 export const OFFER_FILTERS = [
   { key: "all", label: "All" },
   { key: "bus", label: "Bus Offers" },

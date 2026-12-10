@@ -191,7 +191,7 @@ export default async function Page() {
       )}
 
       <Hero banner={banner} />
-      <TrustSection />
+      <TrustSection spacing="pt-5 min-[778px]:pt-7.5 md:mt-22.5 xl:mt-20 2xl:mt-24.75" />
       <Suspense fallback={<GiftCardSliderFallback />}>
         <GiftCardSliderServer />
       </Suspense>
