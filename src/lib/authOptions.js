@@ -6,35 +6,78 @@ import GoogleProvider from "next-auth/providers/google";
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+// The backend rotates the refresh token on every refresh and treats reuse of an
+// old one as theft (the whole session is revoked). Concurrent session reads in
+// this server process must therefore share one refresh call, and a request that
+// arrives a little later with the same old token must get the same new tokens.
+const REFRESH_RESULT_REUSE_MS = 30 * 1000;
+const refreshesByToken = new Map();
+
+const requestTokenRefresh = async (refreshToken) => {
+  const res = await fetch(`${API_BASE}/customer/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
+  });
+  const data = await res.json().catch(() => ({}));
+
+  if (res.status === 409) return { kind: "in_progress" };
+  if (!res.ok || !data.accessToken || !data.refreshToken) {
+    return { kind: "failed" };
+  }
+
+  return {
+    kind: "refreshed",
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+    accessTokenExpires: jwtDecode(data.accessToken).exp * 1000,
+  };
+};
+
+const sharedTokenRefresh = (refreshToken) => {
+  const now = Date.now();
+  for (const [key, entry] of refreshesByToken) {
+    if (entry.expiresAt <= now) refreshesByToken.delete(key);
+  }
+
+  const existing = refreshesByToken.get(refreshToken);
+  if (existing) return existing.promise;
+
+  const promise = requestTokenRefresh(refreshToken).catch(() => ({
+    kind: "failed",
+  }));
+  refreshesByToken.set(refreshToken, {
+    promise,
+    expiresAt: now + REFRESH_RESULT_REUSE_MS,
+  });
+  return promise;
+};
+
 async function refreshAccessToken(token) {
-  try {
-    const res = await fetch(`${API_BASE}/customer/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        refreshToken: token.refreshToken,
-      }),
-    });
+  if (!token.refreshToken) {
+    return { ...token, error: "RefreshAccessTokenError" };
+  }
 
-    const data = await res.json();
+  const result = await sharedTokenRefresh(token.refreshToken);
 
-    if (!res.ok) throw new Error(data.message);
-
-    const decoded = jwtDecode(data.accessToken);
-
+  if (result.kind === "refreshed") {
     return {
       ...token,
-      accessToken: data.accessToken,
-      accessTokenExpires: decoded.exp * 1000,
-    };
-  } catch {
-    console.error("Authentication token refresh failed.");
-
-    return {
-      ...token,
-      error: "RefreshAccessTokenError",
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      accessTokenExpires: result.accessTokenExpires,
+      error: undefined,
     };
   }
+
+  if (result.kind === "in_progress") {
+    // Another server instance or tab already rotated this token. Keep the
+    // session and let the next read pick up the cookie holding the new tokens.
+    return token;
+  }
+
+  console.error("Authentication token refresh failed.");
+  return { ...token, error: "RefreshAccessTokenError" };
 }
 
 export const authOptions = {
@@ -136,14 +179,17 @@ export const authOptions = {
               accessToken: data.data.accessToken,
               refreshToken: data.data.refreshToken,
               accessTokenExpires: decoded.exp * 1000,
+              error: undefined,
             };
           }
 
+          // Without backend tokens this is not a usable session: mark it so the
+          // client signs out instead of sending requests with no token.
           console.error("Google authentication request failed.");
-          return token;
+          return { ...token, error: "RefreshAccessTokenError" };
         } catch {
           console.error("Google authentication failed.");
-          return token;
+          return { ...token, error: "RefreshAccessTokenError" };
         }
       }
 
@@ -164,7 +210,14 @@ export const authOptions = {
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
           accessTokenExpires: decoded.exp * 1000,
+          error: undefined,
         };
+      }
+
+      // A failed session stays failed: retrying with a refresh token the backend
+      // already rejected cannot succeed.
+      if (token.error === "RefreshAccessTokenError") {
+        return token;
       }
 
       // 🔹 TOKEN VALID

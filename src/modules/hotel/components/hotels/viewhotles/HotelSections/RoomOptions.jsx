@@ -4,6 +4,7 @@ import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
 import RoomDescription from "@/modules/hotel/components/hotels/viewhotles/RoomDescription";
 import { useHotelBookingStore } from "@/modules/hotel/store/booking.store";
 import { buildRoomBookingUrl } from "@/modules/hotel/utils/buildRoomBookingUrl";
+import CancellationPolicyRules from "@/modules/hotel/components/CancellationPolicyRules";
 import { Button, Modal } from "antd";
 import {
   Baby,
@@ -293,6 +294,7 @@ function RoomOptionCard({ plan, hotelDetailId, hotelImageFallback }) {
     roomHighlights.length > 0 ||
     Boolean(plan?.description) ||
     Boolean(plan?.bookNowPayLaterDate) ||
+    Boolean(plan?.cancellationPolicies?.length) ||
     capacityDetails.some((value) => value !== null && value !== undefined);
 
   /* =========================
@@ -888,6 +890,18 @@ function RoomOptionCard({ plan, hotelDetailId, hotelImageFallback }) {
                     </div>
                   ))}
                 </div>
+              </DetailSection>
+            )}
+
+            {plan?.cancellationPolicies?.length > 0 && (
+              <DetailSection
+                icon={ShieldCheck}
+                title="Cancellation policy"
+              >
+                <CancellationPolicyRules
+                  policies={plan.cancellationPolicies}
+                  currency={plan?.pricing?.currency || "INR"}
+                />
               </DetailSection>
             )}
 

@@ -185,6 +185,12 @@ const mapRatePlan = (recommendation = {}, roomGroup = {}) => {
     guaranteeRequired: optionalBoolean("guaranteeRequired"),
     bookNowPayLaterDate: getField(room, roomGroup, recommendation, "bookNowPayLaterDate"),
     policies: getField(room, roomGroup, recommendation, "policies"),
+    cancellationPolicies: getField(
+      room,
+      roomGroup,
+      recommendation,
+      "cancellationPolicies",
+    ),
     boardBasis: getField(room, roomGroup, recommendation, "boardBasis"),
     includes: getField(room, roomGroup, recommendation, "includes"),
     smokingAllowed: optionalBoolean("smokingAllowed"),

@@ -29,6 +29,8 @@ import {
   getBookingStatusMeta,
   STATUS_TONE_CLASSES,
 } from "../../utils/bookingStatus";
+import CancellationPolicyRules from "@/modules/hotel/components/CancellationPolicyRules";
+import { getBookingCancellationPolicies } from "@/modules/hotel/utils/cancellationPolicies";
 
 import CancelBookingModal from "./CancelBookingModal";
 import ShareBookingModal from "./ShareBookingModal";
@@ -247,6 +249,10 @@ export default function BookingDetailsTab({ bookingRefNo }) {
       ?.split("\n")
       ?.map((item) => item.trim())
       ?.filter(Boolean) || [];
+  const structuredPolicies = getBookingCancellationPolicies(
+    booking,
+    rooms[0],
+  );
 
   const shareText = `
 🏨 *${hotelName}*
@@ -565,7 +571,12 @@ export default function BookingDetailsTab({ bookingRefNo }) {
             />
 
             <div className="space-y-3 p-5">
-              {policies.length > 0 ? (
+              {structuredPolicies.length > 0 ? (
+                <CancellationPolicyRules
+                  policies={structuredPolicies}
+                  currency={currency}
+                />
+              ) : policies.length > 0 ? (
                 policies.map((item, index) => {
                   const match = item.match(
                     /between date (.*?) - (.*?) deduct the amount is-(\d+\.?\d*)/i,

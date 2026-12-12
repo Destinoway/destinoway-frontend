@@ -25,7 +25,7 @@ Paths below are relative to the shared backend API base configured in src/servic
 | Method / path | Request | Response use verified in frontend |
 |---|---|---|
 | POST /destination/search | { searchInput } | success true and data array required |
-| POST /hotelSearch/search | Search criteria with filter keys removed; useInfiniteHotels adds currency. Required hook criteria: locationId, geoCode { lat, long }, checkIn, checkOut. Complete schema unknown. | success true and message.searchId required |
+| POST /hotelSearch/search | Search criteria with filter keys removed; useInfiniteHotels adds currency. Includes destinationCountryCode from the selected destination's countryCode. Required hook criteria: locationId, geoCode { lat, long }, checkIn, checkOut. Complete schema unknown. | success true and message.searchId required |
 | GET /hotelSearch/search/{searchId} | Query page, limit; filters hotelName, search, minPrice, maxPrice, starRatings, starRating, starCategory, amenities, facility, minReviewRating, propertyType, chainProperties, availableOnly, isRecommended, freeCancellation, freeBreakfast; sorting sortBy, sortOrder | success true; reads data.items and data.pagination |
 | GET /hotelDetails/search/{searchId}/{supplierHotelId}/content | No body | success true and data.content.data.hotel required |
 | GET /hotelDetails/search/{searchId}/{supplierHotelId}/rooms | Query page, limit; defaults 1, 20 | success true and data.rooms.recommendations array required |

@@ -5,7 +5,7 @@ GET BY SLUG
 */
 export const getCmsBySlug = async (slug, preview = false) => {
   const query = preview ? "?preview=true" : "";
-  const response = await serverApi.get(`/cms/page/${slug}${query}`);
+  const response = await serverApi.get(`/cms/page/${encodeURIComponent(slug)}${query}`);
   return response?.data?.data;
 };
 
