@@ -122,6 +122,7 @@ function MobileHotelCard({ hotel, wishlistIds }) {
       hotel,
       searchData: appliedSearchData,
       setSelectedHotel,
+      openInNewTab: true,
     });
   };
 

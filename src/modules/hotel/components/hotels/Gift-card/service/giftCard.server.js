@@ -25,8 +25,11 @@ export async function getGiftCardsServer() {
         (date) => date == null || new Date(date).getTime() >= now,
       ),
     );
-  } catch {
-    console.error("Gift card offers could not be loaded.");
+  } catch (error) {
+    console.warn(
+      "Gift card offers could not be loaded:",
+      error?.message || error,
+    );
     return [];
   }
 }

@@ -242,6 +242,7 @@ function HotelCard({ hotel, wishlistIds }) {
       hotel,
       searchData: appliedSearchData,
       setSelectedHotel,
+      openInNewTab: true,
     });
   };
 

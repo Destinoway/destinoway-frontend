@@ -6,6 +6,7 @@ export const navigateToHotelDetails = ({
   hotel,
   searchData,
   setSelectedHotel,
+  openInNewTab = false,
 }) => {
   const cityData = searchData?.cityData || {};
 
@@ -56,7 +57,15 @@ export const navigateToHotelDetails = ({
   if (hotelId) query.set("hid", String(hotelId));
   if (hotelDetailId) query.set("hotelDetailId", String(hotelDetailId));
 
-  router.push(
-    `/hotel-details/${citySlug}/${hotelSlug}?${query.toString()}`,
-  );
+  const url = `/hotel-details/${citySlug}/${hotelSlug}?${query.toString()}`;
+
+  if (openInNewTab) {
+    const detailWindow = window.open(url, "_blank");
+    if (detailWindow) {
+      detailWindow.opener = null;
+    }
+    return;
+  }
+
+  router.push(url);
 };
