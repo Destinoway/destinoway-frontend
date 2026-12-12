@@ -1,7 +1,7 @@
 import { api } from "@/services/axios";
 
-export const sendOtpApi = (mobile) =>
-  api.post("/customer/auth/otp/send", { mobile });
+export const sendOtpApi = (data) =>
+  api.post("/customer/auth/otp/send", data);
 
 export const verifyOtpApi = (data) =>
   api.post("/customer/auth/otp/verify", data);

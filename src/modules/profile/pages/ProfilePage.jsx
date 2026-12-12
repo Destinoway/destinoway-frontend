@@ -103,7 +103,9 @@ export default function ProfilePage() {
 
             {activeTab === "wishlist-detail" && <WishlistDetailTab />}
 
-            {activeTab === "BookingHistory" && <BookingHistoryTab />}
+            {activeTab === "BookingHistory" && (
+              <BookingHistoryTab type={searchParams.get("type")} bookingId={searchParams.get("bookingId")} />
+            )}
 
             {activeTab === "booking-details" && (
               <BookingDetailsTab bookingRefNo={bookingRefNo} />

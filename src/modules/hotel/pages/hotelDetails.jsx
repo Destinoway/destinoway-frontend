@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import CMSContentRenderer from "@/modules/cms/renderer/CMSContentRenderer";
 import HotelDetailsSkeleton from "@/components/common/loder/HotelDetailsSkeleton";
 
 import { useHotelDetailsPage } from "../hooks/useHotelDetailsPage";
@@ -23,7 +24,7 @@ function HotelDetails({ initialPayload = null, cms = null }) {
   }, []);
 
   if (page.isMobile === null) {
-    return <HotelDetailsSkeleton />;
+    return cms ? <CMSContentRenderer cms={cms} /> : <HotelDetailsSkeleton />;
   }
 
   if (page.isMobile) {

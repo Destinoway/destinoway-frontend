@@ -4,6 +4,7 @@ import { useAuthGuard } from "@/modules/auth/hooks/useAuthGuard";
 import { useHotelSearchStore } from "@/modules/hotel/store/serchData.store";
 import { useHotelBookingStore } from "@/modules/hotel/store/booking.store";
 import { buildRoomBookingUrl } from "@/modules/hotel/utils/buildRoomBookingUrl";
+import CancellationPolicyRules from "@/modules/hotel/components/CancellationPolicyRules";
 import { selectFeaturedRoomPlan } from "@/modules/hotel/utils/selectFeaturedRoomPlan";
 import RoomPriceBreakdown from "./RoomPriceBreakdown";
 import {
@@ -36,6 +37,7 @@ const ViewHotelPriceCard = ({
   const additionalInfo = selectedPlan?.additionalInfo || "";
 
   const cancellationPolicy = selectedPlan?.cancellationPolicy || null;
+  const cancellationPolicies = selectedPlan?.cancellationPolicies || [];
   const payment = selectedPlan?.payment || {};
   const pricing = selectedPlan?.pricing || {};
 
@@ -369,19 +371,28 @@ const ViewHotelPriceCard = ({
 
       {/* ================= CANCELLATION POLICY ================= */}
 
-      {cancellationPolicy && (
+      {(cancellationPolicies.length > 0 || cancellationPolicy) && (
         <div className="mb-3 rounded-xl bg-gray-50 p-3">
           <h4 className="text-xs font-bold tracking-wide text-gray-500 uppercase">
             Cancellation Policy
           </h4>
 
-          <p className="mt-1 text-sm leading-5 font-medium text-gray-700">
-            {typeof cancellationPolicy === "string"
-              ? cancellationPolicy
-              : cancellationPolicy?.description ||
-                cancellationPolicy?.policy ||
-                "Cancellation policy available"}
-          </p>
+          {cancellationPolicies.length > 0 ? (
+            <div className="mt-2">
+              <CancellationPolicyRules
+                policies={cancellationPolicies}
+                currency={pricing?.currency || "INR"}
+              />
+            </div>
+          ) : (
+            <p className="mt-1 text-sm leading-5 font-medium text-gray-700">
+              {typeof cancellationPolicy === "string"
+                ? cancellationPolicy
+                : cancellationPolicy?.description ||
+                  cancellationPolicy?.policy ||
+                  "Cancellation policy available"}
+            </p>
+          )}
         </div>
       )}
 
